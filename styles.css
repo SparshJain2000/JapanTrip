@@ -211,6 +211,11 @@ a {
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   height: var(--header-height);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.top-header.is-scrolled {
+  box-shadow: var(--shadow-md);
 }
 
 .header-inner {
@@ -1441,6 +1446,16 @@ a {
   align-items: flex-end;
   justify-content: center;
   padding: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.modal-backdrop.is-closing {
+  opacity: 0;
 }
 
 .vegan-modal-sheet,
@@ -1455,6 +1470,22 @@ a {
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
+  transform: translateY(28px);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.modal-backdrop.is-open .vegan-modal-sheet,
+.modal-backdrop.is-open .converter-sheet {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.modal-backdrop.is-closing .vegan-modal-sheet,
+.modal-backdrop.is-closing .converter-sheet {
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 0.16s ease-in, opacity 0.15s ease-in;
 }
 
 .vegan-modal-header {
@@ -1826,6 +1857,11 @@ a {
   font-weight: 600;
   z-index: 120;
   box-shadow: var(--shadow-md);
+  animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast.toast-leaving {
+  animation: toastOut 0.18s ease-in forwards;
 }
 
 /* =========================================================
@@ -2004,9 +2040,195 @@ a {
   .vegan-modal-sheet,
   .converter-sheet {
     border-radius: 24px;
+    transform: translateY(10px) scale(0.96);
+  }
+
+  .modal-backdrop.is-open .vegan-modal-sheet,
+  .modal-backdrop.is-open .converter-sheet {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-backdrop.is-closing .vegan-modal-sheet,
+  .modal-backdrop.is-closing .converter-sheet {
+    transform: translateY(8px) scale(0.97);
   }
 
   .toast {
     bottom: 24px;
+  }
+}
+
+/* =========================================================
+   Motion & Micro-Interactions (GPU-Composited, 60fps)
+   ========================================================= */
+.card,
+.stop-card,
+.booking-card {
+  contain: layout style;
+}
+
+@keyframes viewFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes stampPress {
+  0% { transform: scale(1.28) rotate(-8deg); }
+  60% { transform: scale(0.94) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes navIconPop {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.12); }
+  100% { transform: translateY(-1px) scale(1); }
+}
+
+@keyframes themeSpin {
+  0% { transform: rotate(-35deg) scale(0.75); opacity: 0.5; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes sakuraDrift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.97);
+  }
+}
+
+/* View & Staggered Card Entrance (only when .view-animate is active) */
+.main-content.view-animate .section-stack > * {
+  animation: viewFadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.main-content.view-animate .section-stack > *:nth-child(2) { animation-delay: 20ms; }
+.main-content.view-animate .section-stack > *:nth-child(3) { animation-delay: 40ms; }
+.main-content.view-animate .section-stack > *:nth-child(4) { animation-delay: 60ms; }
+.main-content.view-animate .section-stack > *:nth-child(5) { animation-delay: 80ms; }
+.main-content.view-animate .section-stack > *:nth-child(6) { animation-delay: 100ms; }
+.main-content.view-animate .section-stack > *:nth-child(n+7) { animation-delay: 120ms; }
+
+.main-content.view-animate .stop-card:nth-child(-n+8),
+.main-content.view-animate .booking-card:nth-child(-n+8),
+.main-content.view-animate .city-card {
+  animation: viewFadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.main-content.view-animate .stop-card:nth-child(2),
+.main-content.view-animate .booking-card:nth-child(2) { animation-delay: 22ms; }
+.main-content.view-animate .stop-card:nth-child(3),
+.main-content.view-animate .booking-card:nth-child(3) { animation-delay: 44ms; }
+.main-content.view-animate .stop-card:nth-child(4),
+.main-content.view-animate .booking-card:nth-child(4) { animation-delay: 66ms; }
+.main-content.view-animate .stop-card:nth-child(5),
+.main-content.view-animate .booking-card:nth-child(5) { animation-delay: 88ms; }
+.main-content.view-animate .stop-card:nth-child(6),
+.main-content.view-animate .booking-card:nth-child(6) { animation-delay: 110ms; }
+.main-content.view-animate .stop-card:nth-child(7),
+.main-content.view-animate .booking-card:nth-child(7) { animation-delay: 132ms; }
+.main-content.view-animate .stop-card:nth-child(8),
+.main-content.view-animate .booking-card:nth-child(8) { animation-delay: 154ms; }
+
+/* Tactile Press & Hover */
+.btn-secondary:active,
+.filter-chip:active,
+.day-pill:active,
+.subtab-btn:active,
+.preset-chip:active,
+.map-link-btn:active,
+.bottom-nav-item:active,
+.city-card:active,
+.hero-btn-light:active,
+.hero-btn-ghost:active,
+.staff-question-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-btn-light,
+.hero-btn-ghost {
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.hero-btn-light:hover {
+  transform: translateY(-1px);
+}
+
+.hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.bottom-nav-item.active svg {
+  transform: translateY(-1px);
+  animation: navIconPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle-btn.just-toggled svg {
+  animation: themeSpin 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ambient Hero Sakura Crest */
+.hero-sakura-bg {
+  animation: sakuraDrift 48s linear infinite;
+}
+
+/* Targeted Toggle Micro-Interactions */
+.stop-done-btn.just-toggled {
+  animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stop-goshuin-btn.just-toggled {
+  animation: stampPress 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phrase-card.copied {
+  border-color: var(--vegan);
+  background: var(--vegan-soft);
+}
+
+.staff-question-btn.highlighted {
+  animation: checkPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

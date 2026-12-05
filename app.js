@@ -86,6 +86,9 @@
     el.textContent = msg;
     document.body.appendChild(el);
     setTimeout(() => {
+      el.classList.add("toast-leaving");
+    }, 1980);
+    setTimeout(() => {
       el.remove();
     }, 2200);
   }
@@ -124,9 +127,10 @@
 
   /* ---------- Navigation & Modals ---------- */
   function setTab(tab) {
+    const changed = state.activeTab !== tab;
     state.activeTab = tab;
     saveState();
-    render();
+    render({ animate: changed });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1206,15 +1210,35 @@
     `;
   }
 
-  function openVeganModal() {
-    renderVeganModalBody();
-    document.getElementById("vegan-modal").classList.remove("hidden");
+  function openModalEl(el) {
+    if (!el) return;
+    el.classList.remove("hidden", "is-closing");
+    requestAnimationFrame(() => {
+      el.classList.add("is-open");
+    });
     document.body.style.overflow = "hidden";
   }
 
-  function closeVeganModal() {
-    document.getElementById("vegan-modal").classList.add("hidden");
+  function closeModalEl(el) {
+    if (!el || el.classList.contains("hidden")) return;
+    el.classList.remove("is-open");
+    el.classList.add("is-closing");
     document.body.style.overflow = "";
+    setTimeout(() => {
+      if (el.classList.contains("is-closing")) {
+        el.classList.add("hidden");
+        el.classList.remove("is-closing");
+      }
+    }, 170);
+  }
+
+  function openVeganModal() {
+    renderVeganModalBody();
+    openModalEl(document.getElementById("vegan-modal"));
+  }
+
+  function closeVeganModal() {
+    closeModalEl(document.getElementById("vegan-modal"));
   }
 
   /* ---------- Currency Converter Modal ---------- */
@@ -1225,20 +1249,34 @@
     rateInput.value = Number(state.exchangeRate).toFixed(2);
     const yen = parseFloat(jpyInput.value) || 1000;
     inrInput.value = Math.round(yen * state.exchangeRate);
-    document.getElementById("converter-modal").classList.remove("hidden");
-    document.body.style.overflow = "hidden";
+    openModalEl(document.getElementById("converter-modal"));
   }
 
   function closeConverterModal() {
-    document.getElementById("converter-modal").classList.add("hidden");
-    document.body.style.overflow = "";
+    closeModalEl(document.getElementById("converter-modal"));
+  }
+
+  function triggerToggleAnim(action, id) {
+    if (!id) return;
+    const selector = `[data-action="${CSS.escape(action)}"][data-id="${CSS.escape(id)}"]`;
+    const btn = document.querySelector(selector);
+    if (!btn) return;
+    btn.classList.add("just-toggled");
+    setTimeout(() => btn.classList.remove("just-toggled"), 320);
   }
 
   /* ---------- Main Render ---------- */
-  function render() {
+  function render(options) {
+    const animate = Boolean(options && options.animate);
     syncNavUI();
     const mount = document.getElementById("main-content");
     if (!mount) return;
+
+    mount.classList.remove("view-animate");
+    if (animate) {
+      void mount.offsetWidth;
+      mount.classList.add("view-animate");
+    }
 
     if (state.activeTab === "overview") mount.innerHTML = renderOverview();
     else if (state.activeTab === "itinerary") mount.innerHTML = renderItinerary();
@@ -1297,9 +1335,11 @@
         break;
       }
       case "select-day": {
-        state.selectedDay = parseInt(actionEl.getAttribute("data-day"), 10) || 1;
+        const nextDay = parseInt(actionEl.getAttribute("data-day"), 10) || 1;
+        const changed = state.selectedDay !== nextDay;
+        state.selectedDay = nextDay;
         saveState();
-        render();
+        render({ animate: changed });
         window.scrollTo({ top: 0, behavior: "smooth" });
         break;
       }
@@ -1342,6 +1382,7 @@
         else state.doneStops[id] = true;
         saveState();
         render();
+        triggerToggleAnim("toggle-done", id);
         break;
       }
       case "toggle-stamp": {
@@ -1349,6 +1390,7 @@
         else state.goshuinStamps[id] = true;
         saveState();
         render();
+        triggerToggleAnim("toggle-stamp", id);
         break;
       }
       case "toggle-shop": {
@@ -1356,12 +1398,14 @@
         else state.boughtShopping[id] = true;
         saveState();
         render();
+        triggerToggleAnim("toggle-shop", id);
         break;
       }
       case "set-vegan-sub": {
+        const changed = state.veganSubTab !== val;
         state.veganSubTab = val;
         saveState();
-        render();
+        render({ animate: changed });
         break;
       }
       case "set-vegan-city": {
@@ -1377,15 +1421,17 @@
         break;
       }
       case "set-stays-sub": {
+        const changed = state.staysSubTab !== val;
         state.staysSubTab = val;
         saveState();
-        render();
+        render({ animate: changed });
         break;
       }
       case "set-fuji-sub": {
+        const changed = state.fujiSubTab !== val;
         state.fujiSubTab = val;
         saveState();
-        render();
+        render({ animate: changed });
         break;
       }
       case "set-crowd-city": {
@@ -1405,6 +1451,7 @@
         else state.bookedItems[id] = true;
         saveState();
         render();
+        triggerToggleAnim("toggle-booking", id);
         break;
       }
       case "set-bookings-cat": {
@@ -1438,6 +1485,8 @@
       }
       case "copy-text": {
         const text = actionEl.getAttribute("data-text") || "";
+        actionEl.classList.add("copied");
+        setTimeout(() => actionEl.classList.remove("copied"), 1100);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => showToast("Copied Japanese phrase"));
         } else {
@@ -1449,11 +1498,33 @@
   });
 
   /* ---------- Modal & Converter Listeners ---------- */
-  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+  document.getElementById("theme-toggle-btn").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
     state.theme = state.theme === "dark" ? "light" : "dark";
     saveState();
     applyTheme();
+    btn.classList.remove("just-toggled");
+    void btn.offsetWidth;
+    btn.classList.add("just-toggled");
+    setTimeout(() => btn.classList.remove("just-toggled"), 300);
   });
+
+  // Subtle sticky header elevation on scroll (passive, zero layout thrash)
+  const topHeaderEl = document.querySelector(".top-header");
+  if (topHeaderEl) {
+    let lastScrolled = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        const isScrolled = window.scrollY > 8;
+        if (isScrolled !== lastScrolled) {
+          lastScrolled = isScrolled;
+          topHeaderEl.classList.toggle("is-scrolled", isScrolled);
+        }
+      },
+      { passive: true }
+    );
+  }
 
   document.getElementById("open-vegan-card-btn").addEventListener("click", openVeganModal);
   document.getElementById("close-vegan-modal").addEventListener("click", closeVeganModal);
@@ -1519,5 +1590,5 @@
   });
 
   // Initial render
-  render();
+  render({ animate: true });
 })();
