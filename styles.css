@@ -1972,6 +1972,252 @@ a {
   border: 1px solid var(--border-strong);
 }
 
+/* ---------- Budget Tracker ---------- */
+.budget-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .budget-kpi-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.budget-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+
+.budget-kpi-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.budget-kpi-val.is-accent { color: var(--accent); }
+.budget-kpi-val.is-saved { color: var(--vegan); }
+.budget-kpi-val.is-warn { color: var(--caution); }
+
+.budget-kpi-sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.budget-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.budget-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vegan);
+  transition: width 0.25s ease, background-color 0.2s ease;
+}
+
+.budget-progress-fill.is-warn { background: var(--caution); }
+.budget-progress-fill.is-over { background: var(--accent); }
+
+.budget-utils-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.budget-utils-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.budget-booking-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.budget-booking-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.budget-booking-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.budget-amounts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .budget-amounts-grid {
+    grid-template-columns: 1fr auto auto;
+  }
+}
+
+.budget-actual-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.budget-actual-input {
+  width: 120px;
+  min-width: 0;
+  flex: 1 1 110px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.budget-actual-input:focus {
+  outline: 2px solid var(--accent-border);
+  border-color: var(--accent);
+}
+
+.budget-mini-btn {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.budget-mini-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.variance-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.variance-pill.is-saved {
+  background: var(--vegan-soft);
+  color: var(--vegan);
+  border: 1px solid var(--vegan-border);
+}
+
+.variance-pill.is-over {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.variance-pill.is-even {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+}
+
+.expense-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .expense-form-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.expense-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.expense-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.expense-field input,
+.expense-field select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.expense-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+}
+
+.payment-split-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    gap: 2px;
+  }
+  .nav-link {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
 /* =========================================================
    Responsive Breakpoints (Tablet & Desktop)
    ========================================================= */

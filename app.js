@@ -23,6 +23,12 @@
     shopCityFilter: "All",
     bookingsCategoryFilter: "All",
     bookingsStatusFilter: "All",
+    bookingsSubTab: "budget",
+    budgetShowPerPerson: false,
+    budgetFilterCat: "All",
+    bookingActuals: {},
+    customExpenses: [],
+    showAddExpenseForm: false,
     exchangeRate: DATA.meta.defaultExchangeRate,
     theme: "light",
     doneStops: {},
@@ -296,9 +302,12 @@
               )
               .join("")}
           </div>
-          <p style="margin:14px 0 0; font-size:12.5px; color:var(--ink-muted);">
-            Optional extra shopping (+${formatJpy(DATA.budgetSnapshot.optionalExtraShoppingJpy)} / ${formatInr(jpyToInr(DATA.budgetSnapshot.optionalExtraShoppingJpy))}) is kept separate, bringing the optional total to ${formatInr(totalInr + jpyToInr(DATA.budgetSnapshot.optionalExtraShoppingJpy))}.
-          </p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:14px;">
+            <p style="margin:0; font-size:12.5px; color:var(--ink-muted);">
+              Optional extra shopping (+${formatJpy(DATA.budgetSnapshot.optionalExtraShoppingJpy)} / ${formatInr(jpyToInr(DATA.budgetSnapshot.optionalExtraShoppingJpy))}) is kept separate, bringing the optional total to ${formatInr(totalInr + jpyToInr(DATA.budgetSnapshot.optionalExtraShoppingJpy))}.
+            </p>
+            <button class="btn-secondary" data-action="go-budget-tracker">Track Actuals &amp; Expenses →</button>
+          </div>
         </section>
 
         <!-- Logistics & Essential Apps -->
@@ -1012,8 +1021,407 @@
     return { label, urgency: "normal", hint: "" };
   }
 
+  function bookingToBudgetCat(category) {
+    if (category === "Flights") return "Flights (provisional)";
+    if (category === "Hotels") return "Hotels & Tax (9 nights)";
+    if (category === "Insurance" || category === "Visa" || category === "Connectivity") return "Visa, Insurance & eSIM";
+    if (category === "Premium dining") return "Premium Dining (Shigetsu, Uzu, Fucha Bon)";
+    if (category === "Attractions") return "Attractions & teamLab";
+    if (category === "Intercity transport" || category === "Local transport") return "Intercity & Local Transport";
+    if (category === "Luggage forwarding") return "Luggage Forwarding (Takkyubin)";
+    return "Optional (Excluded from Core Plan)";
+  }
+
+  function toInrAndJpy(amount, currency) {
+    const num = Number(amount);
+    if (!Number.isFinite(num) || num < 0) return { inr: 0, jpy: 0 };
+    if (currency === "INR") {
+      return { inr: num, jpy: Math.round(num / state.exchangeRate) };
+    }
+    return { inr: jpyToInr(num), jpy: num };
+  }
+
+  function renderBudgetTracker() {
+    const div = state.budgetShowPerPerson ? 2 : 1;
+    const perLabel = state.budgetShowPerPerson ? "Per person" : "For two";
+    const items = DATA.bookings || [];
+    const customList = Array.isArray(state.customExpenses) ? state.customExpenses : [];
+
+    // 1. Planned total from DATA.budgetSnapshot.categories
+    let plannedTotalInr = 0;
+    const catTotals = {};
+    DATA.budgetSnapshot.categories.forEach((c) => {
+      const inr = c.currency === "INR" ? c.amount : jpyToInr(c.amount);
+      plannedTotalInr += inr;
+      catTotals[c.name] = { name: c.name, plannedInr: inr, actualInr: 0 };
+    });
+
+    // 2. Roll up booking actuals
+    let bookingsEstInr = 0;
+    let bookingsActualInr = 0;
+    let bookingsWithActualCount = 0;
+    let cashSpentJpy = 0;
+    let cardSpentJpy = 0;
+    let icocaSpentJpy = 0;
+
+    items.forEach((b) => {
+      const est = bookingAmounts(b);
+      if (est && b.defaultStatus !== "Optional") {
+        bookingsEstInr += est.inr;
+      }
+      const act = state.bookingActuals[b.id];
+      if (act && act.amount !== "" && act.amount !== null && act.amount !== undefined && Number(act.amount) >= 0) {
+        const curr = act.currency || b.currency || "JPY";
+        const conv = toInrAndJpy(act.amount, curr);
+        bookingsActualInr += conv.inr;
+        bookingsWithActualCount++;
+        const bCat = bookingToBudgetCat(b.category);
+        if (catTotals[bCat]) catTotals[bCat].actualInr += conv.inr;
+      }
+    });
+
+    // 3. Roll up custom on-trip expenses
+    let customTotalInr = 0;
+    customList.forEach((ex) => {
+      const conv = toInrAndJpy(ex.amount, ex.currency || "JPY");
+      customTotalInr += conv.inr;
+      if (catTotals[ex.category]) catTotals[ex.category].actualInr += conv.inr;
+      if (ex.method === "Cash") cashSpentJpy += conv.jpy;
+      else if (ex.method === "ICOCA") icocaSpentJpy += conv.jpy;
+      else cardSpentJpy += conv.jpy;
+    });
+
+    const totalActualInr = bookingsActualInr + customTotalInr;
+    const remainingInr = plannedTotalInr - totalActualInr;
+    const pctUsed = plannedTotalInr > 0 ? Math.round((totalActualInr / plannedTotalInr) * 100) : 0;
+    const progressClass = pctUsed > 100 ? "is-over" : pctUsed >= 85 ? "is-warn" : "";
+
+    const filteredBookings = items.filter((b) => {
+      if (state.budgetFilterCat !== "All" && bookingGroup(b.category) !== state.budgetFilterCat) return false;
+      return true;
+    });
+
+    let filteredEstInr = 0;
+    let filteredActInr = 0;
+    filteredBookings.forEach((b) => {
+      const est = bookingAmounts(b);
+      if (est && b.defaultStatus !== "Optional") filteredEstInr += est.inr;
+      const act = state.bookingActuals[b.id];
+      if (act && act.amount !== "" && act.amount !== null && act.amount !== undefined) {
+        filteredActInr += toInrAndJpy(act.amount, act.currency || b.currency).inr;
+      }
+    });
+
+    const catOptions = DATA.budgetSnapshot.categories.map((c) => c.name);
+    const dayOptions = ["Pre-trip", ...DATA.itineraryDays.map((d) => `Day ${d.day} (${d.date})`)];
+
+    return `
+      <div class="section-stack">
+        <!-- KPI Summary Strip -->
+        <div class="budget-kpi-grid">
+          <div class="card budget-kpi-card">
+            <span class="section-kicker">Planned (${perLabel})</span>
+            <div class="budget-kpi-val">${formatInr(plannedTotalInr / div)}</div>
+            <div class="budget-kpi-sub">~${formatJpy(Math.round((plannedTotalInr / div) / state.exchangeRate))} at ₹${Number(state.exchangeRate).toFixed(2)}/¥1</div>
+          </div>
+          <div class="card budget-kpi-card">
+            <span class="section-kicker">Actual Spent</span>
+            <div class="budget-kpi-val is-accent">${formatInr(totalActualInr / div)}</div>
+            <div class="budget-kpi-sub">${bookingsWithActualCount} bookings · ${customList.length} on-trip</div>
+          </div>
+          <div class="card budget-kpi-card">
+            <span class="section-kicker">${remainingInr >= 0 ? "Remaining" : "Over Budget"}</span>
+            <div class="budget-kpi-val ${remainingInr >= 0 ? "is-saved" : "is-warn"}">${formatInr(Math.abs(remainingInr) / div)}</div>
+            <div class="budget-kpi-sub">${pctUsed}% of planned budget used</div>
+          </div>
+        </div>
+
+        <!-- Overall Progress & Utilities -->
+        <div class="card section-stack" style="gap:12px;">
+          <div class="budget-progress-track" aria-label="Budget used ${pctUsed}%">
+            <div class="budget-progress-fill ${progressClass}" style="width:${Math.min(100, Math.max(2, pctUsed))}%"></div>
+          </div>
+          <div class="budget-utils-bar">
+            <div class="budget-utils-actions">
+              <button class="filter-chip ${state.budgetShowPerPerson ? "active" : ""}" data-action="toggle-per-person">
+                ${state.budgetShowPerPerson ? "✓ Per person (÷2)" : "Split ÷ 2 (Per person)"}
+              </button>
+              <button class="btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;" data-action="toggle-add-expense">
+                ${state.showAddExpenseForm ? "Close Form" : "+ Add On-Trip Expense"}
+              </button>
+            </div>
+            <div class="budget-utils-actions">
+              <button class="budget-mini-btn" data-action="export-budget-json" title="Download budget backup">Export JSON</button>
+              <label class="budget-mini-btn" style="display:inline-flex; align-items:center; cursor:pointer;" title="Restore budget backup">
+                Import JSON
+                <input id="import-budget-file" type="file" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Add Expense Form -->
+        ${
+          state.showAddExpenseForm
+            ? `
+          <form id="add-expense-form" class="card section-stack" style="gap:12px; border-color:var(--accent-border);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 style="margin:0; font-family:var(--font-display); font-size:18px;">Log On-Trip Expense</h2>
+              <span class="badge badge-neutral">Saved locally</span>
+            </div>
+            <div class="expense-form-grid">
+              <div class="expense-field">
+                <label for="exp-title">What did you spend on?</label>
+                <input id="exp-title" type="text" required placeholder="e.g. Vegan ramen at T's TanTan" />
+              </div>
+              <div class="expense-field">
+                <label for="exp-amount">Amount</label>
+                <input id="exp-amount" type="number" inputmode="decimal" min="0" step="any" required placeholder="2400" />
+              </div>
+              <div class="expense-field">
+                <label for="exp-currency">Currency</label>
+                <select id="exp-currency">
+                  <option value="JPY">¥ JPY</option>
+                  <option value="INR">₹ INR</option>
+                </select>
+              </div>
+            </div>
+            <div class="expense-form-grid">
+              <div class="expense-field">
+                <label for="exp-cat">Budget Category</label>
+                <select id="exp-cat">
+                  ${catOptions.map((c) => `<option value="${esc(c)}" ${c === "Food (everyday meals)" ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="expense-field">
+                <label for="exp-day">Trip Day</label>
+                <select id="exp-day">
+                  ${dayOptions.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="expense-field">
+                <label for="exp-method">Payment Method</label>
+                <select id="exp-method">
+                  <option value="Cash">Cash (¥)</option>
+                  <option value="Card">Card</option>
+                  <option value="ICOCA">ICOCA / Suica</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-secondary" data-action="toggle-add-expense">Cancel</button>
+              <button type="submit" class="btn-primary">Save Expense</button>
+            </div>
+          </form>
+        `
+            : ""
+        }
+
+        <!-- Bookings: Estimated vs Actual -->
+        <section class="section-stack" style="gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:8px;">
+            <div>
+              <span class="section-kicker">Pre-Trip &amp; Key Bookings</span>
+              <h2 class="section-title" style="font-size:21px;">Estimated vs. Actuals</h2>
+            </div>
+            <div style="font-size:13px; color:var(--ink-secondary); font-weight:600;">
+              Est: <strong>${formatInr(filteredEstInr / div)}</strong> · Actual: <strong style="color:var(--accent);">${formatInr(filteredActInr / div)}</strong>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            ${["All", "Flights & Stay", "Dining & Sights", "Transport", "Docs & Prep"]
+              .map(
+                (cat) => `
+              <button class="filter-chip ${state.budgetFilterCat === cat ? "active" : ""}" data-action="set-budget-cat" data-val="${esc(cat)}">
+                ${cat === "All" ? "All categories" : esc(cat)}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div class="section-stack" style="gap:10px;">
+            ${filteredBookings
+              .map((b) => {
+                const est = bookingAmounts(b);
+                const act = state.bookingActuals[b.id];
+                const hasAct = act && act.amount !== "" && act.amount !== null && act.amount !== undefined;
+                const actCurr = (act && act.currency) || b.currency || "JPY";
+                const actConv = hasAct ? toInrAndJpy(act.amount, actCurr) : null;
+                const isBooked = !!state.bookedItems[b.id];
+
+                let varianceHtml = `<span class="variance-pill is-even">No actual</span>`;
+                if (hasAct && est) {
+                  const diffInr = Math.round((actConv.inr - est.inr) / div);
+                  if (Math.abs(diffInr) < 5) {
+                    varianceHtml = `<span class="variance-pill is-even">On est.</span>`;
+                  } else if (diffInr < 0) {
+                    varianceHtml = `<span class="variance-pill is-saved">-${formatInr(Math.abs(diffInr))} saved</span>`;
+                  } else {
+                    varianceHtml = `<span class="variance-pill is-over">+${formatInr(diffInr)} over</span>`;
+                  }
+                } else if (hasAct && !est) {
+                  varianceHtml = `<span class="variance-pill is-even">${formatInr(actConv.inr / div)}</span>`;
+                }
+
+                return `
+                  <article class="card budget-booking-row ${isBooked ? "is-done" : ""}">
+                    <div class="budget-booking-head">
+                      <div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:4px;">
+                          <span class="badge badge-neutral">#${b.num} · ${esc(b.category)}</span>
+                          ${isBooked ? `<span class="badge booking-status-booked">Booked</span>` : ""}
+                        </div>
+                        <h3 class="budget-booking-title">${esc(b.item)}</h3>
+                      </div>
+                      <button class="stop-done-btn ${isBooked ? "checked" : ""}" data-action="toggle-booking" data-id="${esc(b.id)}" aria-label="Mark ${esc(b.item)} as booked">
+                        ${ICONS.check}
+                      </button>
+                    </div>
+
+                    <div class="budget-amounts-grid">
+                      <div style="font-size:13px; color:var(--ink-secondary);">
+                        <strong>Est:</strong> ${est ? `${esc(est.primary)} <span style="color:var(--ink-muted);">(${esc(est.secondary)})</span>` : "TBD"}
+                      </div>
+                      <div class="budget-actual-controls">
+                        <button class="budget-mini-btn" data-action="toggle-actual-currency" data-id="${esc(b.id)}" title="Switch currency">${actCurr === "INR" ? "₹" : "¥"}</button>
+                        <input
+                          class="budget-actual-input"
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          step="any"
+                          placeholder="Actual"
+                          value="${hasAct ? esc(act.amount) : ""}"
+                          data-action="update-booking-actual"
+                          data-id="${esc(b.id)}"
+                          aria-label="Actual expense for ${esc(b.item)}"
+                        />
+                        ${
+                          est
+                            ? `<button class="budget-mini-btn" data-action="match-booking-est" data-id="${esc(b.id)}" title="Copy estimate">= Est</button>`
+                            : ""
+                        }
+                        ${
+                          hasAct
+                            ? `<button class="budget-mini-btn" data-action="clear-booking-actual" data-id="${esc(b.id)}" title="Clear actual">✕</button>`
+                            : ""
+                        }
+                      </div>
+                      <div style="justify-self:end;">${varianceHtml}</div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        <!-- Category-by-Category Planned vs Actual -->
+        <section class="card">
+          <span class="section-kicker">10-Category Rollup</span>
+          <h2 class="section-title" style="font-size:20px;">Planned vs. Actual by Category</h2>
+          <div class="budget-list" style="margin-top:12px;">
+            ${Object.values(catTotals)
+              .map((c) => {
+                const pct = c.plannedInr > 0 ? Math.round((c.actualInr / c.plannedInr) * 100) : 0;
+                const barCls = pct > 100 ? "is-over" : pct >= 85 ? "is-warn" : "";
+                return `
+                  <div class="budget-row">
+                    <div class="budget-row-top">
+                      <span class="budget-cat">${esc(c.name)}</span>
+                      <span class="budget-amt">
+                        <strong style="color:${pct > 100 ? "var(--accent)" : "var(--ink)"};">${formatInr(c.actualInr / div)}</strong>
+                        <span style="color:var(--ink-muted);"> / ${formatInr(c.plannedInr / div)}</span>
+                      </span>
+                    </div>
+                    <div class="budget-progress-track" style="height:8px;">
+                      <div class="budget-progress-fill ${barCls}" style="width:${c.actualInr > 0 ? Math.min(100, Math.max(3, pct)) : 0}%"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        <!-- On-Trip Custom Expenses & Payment Split -->
+        <section class="card section-stack" style="gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <span class="section-kicker">On-Trip Ledger</span>
+              <h2 class="section-title" style="font-size:20px;">Custom Expenses (${customList.length})</h2>
+            </div>
+            <div class="payment-split-bar">
+              <span><strong>Cash:</strong> ${formatJpy(cashSpentJpy / div)}</span>
+              <span><strong>Card:</strong> ${formatJpy(cardSpentJpy / div)}</span>
+              <span><strong>ICOCA:</strong> ${formatJpy(icocaSpentJpy / div)}</span>
+            </div>
+          </div>
+
+          ${
+            customList.length === 0
+              ? `<p style="margin:0; font-size:13.5px; color:var(--ink-muted);">No custom on-trip expenses logged yet. Tap <strong>+ Add On-Trip Expense</strong> above to record meals, konbini snacks, or transit.</p>`
+              : `
+            <div class="section-stack" style="gap:8px;">
+              ${customList
+                .slice()
+                .reverse()
+                .map((ex) => {
+                  const conv = toInrAndJpy(ex.amount, ex.currency || "JPY");
+                  return `
+                    <div class="expense-item-row">
+                      <div>
+                        <div style="font-weight:700; font-size:14.5px; color:var(--ink);">${esc(ex.title)}</div>
+                        <div style="font-size:12px; color:var(--ink-muted);">
+                          ${esc(ex.day)} · ${esc(ex.category)} · <strong>${esc(ex.method)}</strong>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="text-align:right;">
+                          <div style="font-weight:700; color:var(--accent); font-size:14px;">${ex.currency === "INR" ? formatInr(ex.amount / div) : formatJpy(ex.amount / div)}</div>
+                          <div style="font-size:11.5px; color:var(--ink-muted);">~${ex.currency === "INR" ? formatJpy(conv.jpy / div) : formatInr(conv.inr / div)}</div>
+                        </div>
+                        <button class="budget-mini-btn" data-action="delete-custom-expense" data-id="${esc(ex.id)}" aria-label="Delete ${esc(ex.title)}">✕</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          `
+          }
+        </section>
+      </div>
+    `;
+  }
+
   function renderBookings() {
     const items = DATA.bookings || [];
+    const subTabBar = `
+      <div class="section-stack" style="gap:14px;">
+        <div class="section-header">
+          <span class="section-kicker">Finances &amp; Reservations</span>
+          <h1 class="section-title">Budget &amp; Bookings</h1>
+          <p class="section-desc">Compare estimated vs. actual booking costs, log on-trip expenses, and manage reservation deadlines.</p>
+        </div>
+
+        <div class="subtabs-wrap" role="tablist">
+          <button class="subtab-btn ${state.bookingsSubTab === "budget" ? "active" : ""}" data-action="set-bookings-subtab" data-val="budget">Budget Tracker</button>
+          <button class="subtab-btn ${state.bookingsSubTab === "bookings" ? "active" : ""}" data-action="set-bookings-subtab" data-val="bookings">Bookings (${items.length})</button>
+        </div>
+      </div>
+    `;
+
+    if (state.bookingsSubTab === "budget") {
+      return `
+        <div class="section-stack">
+          ${subTabBar}
+          ${renderBudgetTracker()}
+        </div>
+      `;
+    }
     const coreItems = items.filter((b) => b.defaultStatus !== "Optional");
     const bookedCoreCount = coreItems.filter((b) => !!state.bookedItems[b.id]).length;
 
@@ -1046,11 +1454,7 @@
 
     return `
       <div class="section-stack">
-        <div class="section-header">
-          <span class="section-kicker">Reservations &amp; Deadlines</span>
-          <h1 class="section-title">Bookings Tracker</h1>
-          <p class="section-desc">Suggested book-by dates, estimated costs for two, and seller links from the trip workbook. Mark items as booked to track progress locally.</p>
-        </div>
+        ${subTabBar}
 
         <div class="card progress-summary-card">
           <div>
@@ -1473,6 +1877,83 @@
         render();
         break;
       }
+      case "set-bookings-subtab": {
+        state.bookingsSubTab = val;
+        saveState();
+        render();
+        break;
+      }
+      case "go-budget-tracker": {
+        state.bookingsSubTab = "budget";
+        setTab("bookings");
+        break;
+      }
+      case "toggle-per-person": {
+        state.budgetShowPerPerson = !state.budgetShowPerPerson;
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-add-expense": {
+        state.showAddExpenseForm = !state.showAddExpenseForm;
+        saveState();
+        render();
+        break;
+      }
+      case "set-budget-cat": {
+        state.budgetFilterCat = val;
+        saveState();
+        render();
+        break;
+      }
+      case "match-booking-est": {
+        const b = (DATA.bookings || []).find((x) => x.id === id);
+        if (b && b.estAmount !== null && b.estAmount !== undefined) {
+          state.bookingActuals[id] = { amount: b.estAmount, currency: b.currency || "JPY" };
+          state.bookedItems[id] = true;
+          saveState();
+          render();
+        }
+        break;
+      }
+      case "clear-booking-actual": {
+        delete state.bookingActuals[id];
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-actual-currency": {
+        const b = (DATA.bookings || []).find((x) => x.id === id);
+        const cur = state.bookingActuals[id] || { amount: "", currency: (b && b.currency) || "JPY" };
+        cur.currency = cur.currency === "INR" ? "JPY" : "INR";
+        state.bookingActuals[id] = cur;
+        saveState();
+        render();
+        break;
+      }
+      case "delete-custom-expense": {
+        state.customExpenses = (state.customExpenses || []).filter((x) => x.id !== id);
+        saveState();
+        render();
+        break;
+      }
+      case "export-budget-json": {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          exchangeRate: state.exchangeRate,
+          bookedItems: state.bookedItems,
+          bookingActuals: state.bookingActuals,
+          customExpenses: state.customExpenses
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "japan-2027-budget-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        break;
+      }
       case "open-vegan-modal": {
         openVeganModal();
         break;
@@ -1586,6 +2067,79 @@
     if (e.key === "Escape") {
       closeVeganModal();
       closeConverterModal();
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    const target = e.target;
+    if (target && target.matches && target.matches('[data-action="update-booking-actual"]')) {
+      const id = target.getAttribute("data-id");
+      const raw = target.value.trim();
+      if (raw === "") {
+        delete state.bookingActuals[id];
+      } else {
+        const num = parseFloat(raw);
+        if (Number.isFinite(num) && num >= 0) {
+          const b = (DATA.bookings || []).find((x) => x.id === id);
+          const prev = state.bookingActuals[id];
+          state.bookingActuals[id] = {
+            amount: num,
+            currency: (prev && prev.currency) || (b && b.currency) || "JPY"
+          };
+          state.bookedItems[id] = true;
+        }
+      }
+      saveState();
+      render();
+    } else if (target && target.id === "import-budget-file" && target.files && target.files[0]) {
+      const file = target.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed.bookingActuals && typeof parsed.bookingActuals === "object") {
+            state.bookingActuals = parsed.bookingActuals;
+          }
+          if (Array.isArray(parsed.customExpenses)) {
+            state.customExpenses = parsed.customExpenses;
+          }
+          if (parsed.bookedItems && typeof parsed.bookedItems === "object") {
+            state.bookedItems = Object.assign({}, state.bookedItems, parsed.bookedItems);
+          }
+          saveState();
+          render();
+        } catch {
+          alert("Could not import JSON: invalid budget backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    if (e.target && e.target.id === "add-expense-form") {
+      e.preventDefault();
+      const title = document.getElementById("exp-title").value.trim();
+      const amount = parseFloat(document.getElementById("exp-amount").value);
+      const currency = document.getElementById("exp-currency").value || "JPY";
+      const category = document.getElementById("exp-cat").value;
+      const day = document.getElementById("exp-day").value;
+      const method = document.getElementById("exp-method").value || "Cash";
+      if (!title || !Number.isFinite(amount) || amount < 0) return;
+
+      state.customExpenses = state.customExpenses || [];
+      state.customExpenses.push({
+        id: "exp-" + Date.now(),
+        title,
+        amount,
+        currency,
+        category,
+        day,
+        method
+      });
+      state.showAddExpenseForm = false;
+      saveState();
+      render();
     }
   });
 
