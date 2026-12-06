@@ -206,6 +206,9 @@ a {
   position: sticky;
   top: 0;
   z-index: 40;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--header-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -219,6 +222,7 @@ a {
 }
 
 .header-inner {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   height: 100%;
@@ -233,6 +237,8 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex: 0 1 auto;
   background: none;
   border: none;
   padding: 4px 0;
@@ -260,6 +266,8 @@ a {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brand-title {
@@ -268,6 +276,8 @@ a {
   font-size: 17px;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-sub {
@@ -275,6 +285,8 @@ a {
   color: var(--ink-muted);
   font-weight: 500;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Desktop Nav */
@@ -282,6 +294,12 @@ a {
   display: none;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.desktop-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-link {
@@ -395,6 +413,46 @@ a {
 
 .vegan-quick-btn:active {
   transform: scale(0.97);
+}
+
+.travel-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.travel-mode-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.travel-mode-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.travel-mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.travel-mode-pill.is-active .travel-mode-dot {
+  background: #fff;
 }
 
 /* Main Content Area */
@@ -2221,27 +2279,71 @@ a {
 /* =========================================================
    Responsive Breakpoints (Tablet & Desktop)
    ========================================================= */
-@media (max-width: 440px) {
+@media (max-width: 560px) {
   .hide-xs {
     display: none;
   }
 
   .header-inner {
-    padding: 0 12px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .brand-crest {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    border-radius: 9px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .icon-pill-btn {
+    padding: 6px 8px;
+    font-size: 11.5px;
+    min-height: 34px;
+  }
+
+  .vegan-quick-btn {
+    padding: 6px 9px;
+    min-height: 34px;
+  }
+
+  .travel-mode-pill {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1260px) {
+  .header-inner {
     gap: 8px;
   }
 
   .brand-sub {
-    font-size: 10.5px;
+    display: none;
   }
 
-  .icon-pill-btn {
-    padding: 6px 9px;
-    font-size: 12px;
+  .hide-xs {
+    display: none;
   }
-}
 
-@media (min-width: 768px) and (max-width: 960px) {
   .nav-link {
     padding: 6px 8px;
     font-size: 12px;
@@ -2483,53 +2585,6 @@ a {
 /* ==========================================================================
    Phase 1–10 Enhancements: Overview, Travel Mode, Collapsible Stops, Toolkit
    ========================================================================== */
-
-/* Header Travel Mode Pill */
-.travel-mode-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--ink-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-}
-
-.travel-mode-pill:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.travel-mode-pill.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.travel-mode-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sage);
-}
-
-.travel-mode-pill.is-active .travel-mode-dot {
-  background: #fff;
-}
-
-@media (max-width: 440px) {
-  .travel-mode-pill {
-    padding: 0 8px;
-    font-size: 11px;
-  }
-}
 
 /* Overview Quick Access Grid */
 .quick-access-grid {
