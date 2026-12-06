@@ -1,0 +1,16 @@
+{
+  "name": "Japan Guide 2027 · Osaka, Kyoto & Tokyo",
+  "short_name": "Japan 2027",
+  "description": "Mobile-first, offline-ready travel companion for two vegan travellers visiting Osaka, Kyoto & Tokyo (20–29 Mar 2027).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#C84B31",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%23C84B31'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Hiragino Sans, Noto Sans JP, sans-serif' font-size='108' font-weight='700' fill='%23FAF7F2'%3E%E6%A1%9C%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

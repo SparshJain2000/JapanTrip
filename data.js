@@ -1760,22 +1760,22 @@ window.JAPAN_GUIDE_DATA = {
   },
 
   veganRestaurants: [
-    { city: "Osaka", place: "Paprika Shokudo Vegan", status: "Fully vegan", usedOn: "Day 1 lunch", notes: "100% plant-based and organic; allium-free options.", mapQuery: "Paprika Shokudo Vegan Osaka" },
-    { city: "Osaka", place: "Vegan Ramen by Playpen Friends", status: "Fully vegan", usedOn: "Day 1 dinner", notes: "Near Dotonbori.", mapQuery: "Vegan Ramen by Playpen Friends Osaka" },
-    { city: "Osaka", place: "Green Earth", status: "Vegan options", usedOn: "Backup, Day 1", notes: "Tempeh bowls; confirm each dish.", mapQuery: "Green Earth Osaka" },
-    { city: "Osaka", place: "MERCY Vegan Factory", status: "Fully vegan", usedOn: "Day 2 lunch", notes: "7 min from Tanimachi 9-chome.", mapQuery: "MERCY Vegan Factory Osaka" },
-    { city: "Osaka", place: "OKO okonomiyaki", status: "Vegan options", usedOn: "Day 2 dinner", notes: "Also cooks meat: say no egg, no dashi, no bonito. Backup: Playpen Friends or Green Earth.", mapQuery: "OKO okonomiyaki Osaka" },
-    { city: "Kyoto", place: "Mumokuteki Cafe", status: "Vegan options", usedOn: "Day 3 & Day 6 lunch", notes: "Vegan gozen sets; closed Wednesdays; cards OK. Backup: Veg Out (closed Mondays; confirm status).", mapQuery: "Mumokuteki Cafe Kyoto" },
-    { city: "Kyoto", place: "Gion Soy Milk Ramen Uno Yokiko", status: "Fully vegan", usedOn: "Day 3 dinner", notes: "11:00–20:30 daily, cards OK.", mapQuery: "Gion Soy Milk Ramen Uno Yokiko Kyoto" },
-    { city: "Kyoto", place: "Tokkyu Ramen", status: "Fully vegan", usedOn: "Day 4 lunch", notes: "Sesame-miso ramen. Cash only, closed Wednesdays. Backup: Cafebar Mokumoku (confirm).", mapQuery: "Tokkyu Ramen Kyoto" },
-    { city: "Kyoto", place: "Gyoza ChaoChao (Shijo-Kawaramachi)", status: "Vegan options", usedOn: "Day 4 dinner", notes: "Marked vegan yuba & vegetable gyoza; kitchen also serves meat. Queue builds after 18:00.", mapQuery: "Gyoza ChaoChao Shijo Kawaramachi Kyoto" },
-    { city: "Kyoto", place: "Shigetsu (Tenryu-ji)", status: "Fully vegan", usedOn: "Day 5 lunch", notes: "Shojin ryori Buddhist temple cuisine. Closed Thursdays; reserve online weeks ahead; confirm no dashi.", mapQuery: "Shigetsu Tenryu-ji Kyoto" },
-    { city: "Kyoto", place: "Vegan Ramen Uzu", status: "Fully vegan", usedOn: "Day 5 dinner", notes: "Open Tue–Fri only; book on TableCheck & check calendar.", mapQuery: "Vegan Ramen Uzu Kyoto" },
-    { city: "Tokyo", place: "T's Tantan (Tokyo Station & Narita)", status: "Fully vegan", usedOn: "Day 6 dinner & Day 10", notes: "Keiyo Street inside Tokyo Station (also has a Narita Airport branch). Backup: Ain Soph.Ripple or Nagi Shokudo.", mapQuery: "T's Tantan Tokyo Station" },
-    { city: "Tokyo", place: "Ain Soph.Ripple (Shinjuku)", status: "Fully vegan", usedOn: "Day 7 dinner", notes: "Burgers, burritos, falafel. Backup: Nataraj.", mapQuery: "Ain Soph Ripple Shinjuku Tokyo" },
-    { city: "Tokyo", place: "Fucha Bon (Ryusenji)", status: "Fully vegan", usedOn: "Day 8 lunch", notes: "Zen fucha ryori temple cuisine in private tatami room. Reserve & confirm Saturday opening.", mapQuery: "Fucha Bon Ryusenji Tokyo" },
-    { city: "Tokyo", place: "Nataraj (Ginza & Shibuya)", status: "Vegan options", usedOn: "Day 8 dinner & Day 9 lunch", notes: "Vegetarian Indian restaurant with vegan options, lunch buffet (~¥980) & clear ingredient signs.", mapQuery: "Nataraj Ginza Tokyo" },
-    { city: "Tokyo", place: "Nagi Shokudo (Shibuya)", status: "Fully vegan", usedOn: "Day 9 dinner", notes: "Fully vegan set meals. Check closing time. Backup: Nataraj.", mapQuery: "Nagi Shokudo Shibuya Tokyo" }
+    { id: "vr1", city: "Osaka", place: "Paprika Shokudo Vegan", status: "Fully vegan", category: "Organic / Cafe", priceRange: "¥¥", usedOn: "Day 1 lunch", notes: "100% plant-based and organic; allium-free options.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Paprika Shokudo Vegan Osaka" },
+    { id: "vr2", city: "Osaka", place: "Vegan Ramen by Playpen Friends", status: "Fully vegan", category: "Ramen", priceRange: "¥", usedOn: "Day 1 dinner", notes: "Near Dotonbori.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Vegan Ramen by Playpen Friends Osaka" },
+    { id: "vr3", city: "Osaka", place: "Green Earth", status: "Vegan options", category: "Bowls / Cafe", priceRange: "¥", usedOn: "Backup, Day 1", notes: "Tempeh bowls; confirm each dish.", checks: { meat: false, fish: false, dashi: false, egg: false, dairy: false }, lastVerified: "2026-12", mapQuery: "Green Earth Osaka" },
+    { id: "vr4", city: "Osaka", place: "MERCY Vegan Factory", status: "Fully vegan", category: "Cafe / Bakery", priceRange: "¥¥", usedOn: "Day 2 lunch", notes: "7 min from Tanimachi 9-chome.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "MERCY Vegan Factory Osaka" },
+    { id: "vr5", city: "Osaka", place: "OKO okonomiyaki", status: "Vegan options", category: "Okonomiyaki", priceRange: "¥¥", usedOn: "Day 2 dinner", notes: "Also cooks meat: say no egg, no dashi, no bonito. Backup: Playpen Friends or Green Earth.", checks: { meat: false, fish: false, dashi: false, egg: false, dairy: false }, lastVerified: "2026-12", mapQuery: "OKO okonomiyaki Osaka" },
+    { id: "vr6", city: "Kyoto", place: "Mumokuteki Cafe", status: "Vegan options", category: "Japanese Set", priceRange: "¥¥", usedOn: "Day 3 & Day 6 lunch", notes: "Vegan gozen sets; closed Wednesdays; cards OK. Backup: Veg Out (closed Mondays; confirm status).", checks: { meat: false, fish: false, dashi: false, egg: false, dairy: false }, lastVerified: "2026-12", mapQuery: "Mumokuteki Cafe Kyoto" },
+    { id: "vr7", city: "Kyoto", place: "Gion Soy Milk Ramen Uno Yokiko", status: "Fully vegan", category: "Ramen", priceRange: "¥", usedOn: "Day 3 dinner", notes: "11:00–20:30 daily, cards OK.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Gion Soy Milk Ramen Uno Yokiko Kyoto" },
+    { id: "vr8", city: "Kyoto", place: "Tokkyu Ramen", status: "Fully vegan", category: "Ramen", priceRange: "¥", usedOn: "Day 4 lunch", notes: "Sesame-miso ramen. Cash only, closed Wednesdays. Backup: Cafebar Mokumoku (confirm).", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Tokkyu Ramen Kyoto" },
+    { id: "vr9", city: "Kyoto", place: "Gyoza ChaoChao (Shijo-Kawaramachi)", status: "Vegan options", category: "Gyoza / Izakaya", priceRange: "¥", usedOn: "Day 4 dinner", notes: "Marked vegan yuba & vegetable gyoza; kitchen also serves meat. Queue builds after 18:00.", checks: { meat: false, fish: false, dashi: false, egg: false, dairy: false }, lastVerified: "2026-12", mapQuery: "Gyoza ChaoChao Shijo Kawaramachi Kyoto" },
+    { id: "vr10", city: "Kyoto", place: "Shigetsu (Tenryu-ji)", status: "Fully vegan", category: "Shojin Ryori", priceRange: "¥¥¥", usedOn: "Day 5 lunch", notes: "Shojin ryori Buddhist temple cuisine. Closed Thursdays; reserve online weeks ahead; confirm no dashi.", checks: { meat: true, fish: true, dashi: false, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Shigetsu Tenryu-ji Kyoto" },
+    { id: "vr11", city: "Kyoto", place: "Vegan Ramen Uzu", status: "Fully vegan", category: "Ramen", priceRange: "¥¥", usedOn: "Day 5 dinner", notes: "Open Tue–Fri only; book on TableCheck & check calendar.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Vegan Ramen Uzu Kyoto" },
+    { id: "vr12", city: "Tokyo", place: "T's Tantan (Tokyo Station & Narita)", status: "Fully vegan", category: "Ramen", priceRange: "¥", usedOn: "Day 6 dinner & Day 10", notes: "Keiyo Street inside Tokyo Station (also has a Narita Airport branch). Backup: Ain Soph.Ripple or Nagi Shokudo.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "T's Tantan Tokyo Station" },
+    { id: "vr13", city: "Tokyo", place: "Ain Soph.Ripple (Shinjuku)", status: "Fully vegan", category: "Burgers / Cafe", priceRange: "¥¥", usedOn: "Day 7 dinner", notes: "Burgers, burritos, falafel. Backup: Nataraj.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Ain Soph Ripple Shinjuku Tokyo" },
+    { id: "vr14", city: "Tokyo", place: "Fucha Bon (Ryusenji)", status: "Fully vegan", category: "Shojin Ryori", priceRange: "¥¥¥", usedOn: "Day 8 lunch", notes: "Zen fucha ryori temple cuisine in private tatami room. Reserve & confirm Saturday opening.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Fucha Bon Ryusenji Tokyo" },
+    { id: "vr15", city: "Tokyo", place: "Nataraj (Ginza & Shibuya)", status: "Vegan options", category: "Indian", priceRange: "¥¥", usedOn: "Day 8 dinner & Day 9 lunch", notes: "Vegetarian Indian restaurant with vegan options, lunch buffet (~¥980) & clear ingredient signs.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: false }, lastVerified: "2026-12", mapQuery: "Nataraj Ginza Tokyo" },
+    { id: "vr16", city: "Tokyo", place: "Nagi Shokudo (Shibuya)", status: "Fully vegan", category: "Japanese Set", priceRange: "¥¥", usedOn: "Day 9 dinner", notes: "Fully vegan set meals. Check closing time. Backup: Nataraj.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Nagi Shokudo Shibuya Tokyo" }
   ],
 
   mtFuji: {
@@ -2180,5 +2180,67 @@ window.JAPAN_GUIDE_DATA = {
       defaultStatus: "To book",
       notes: "Published fare, confirm before buying. Fares as listed on the source; confirm locally."
     }
-  ]
+  ],
+
+  prepChecklist: [
+    { id: "prep-1", category: "Visa documents", title: "Apply for Japan tourist visa (VFS) with itinerary & flight/hotel proofs", dueDate: "2027-01-25" },
+    { id: "prep-2", category: "Flights", title: "Book DEL ⇄ Japan flights & request EVA Air vegan meals (VGML) 24h+ ahead", dueDate: "2027-02-01" },
+    { id: "prep-3", category: "Hotels", title: "Book Osaka, Kyoto & Tokyo hotels (free cancellation) + confirm Ueno Takkyubin acceptance", dueDate: "2026-12-20" },
+    { id: "prep-4", category: "Travel insurance", title: "Purchase comprehensive travel & medical insurance for Japan", dueDate: "2027-02-15" },
+    { id: "prep-5", category: "SIM/eSIM", title: "Buy & install Japan data eSIM (Ubigi / Airalo) before departure", dueDate: "2027-03-10" },
+    { id: "prep-6", category: "IC cards", title: "Set up Welcome Suica Mobile (Apple Wallet) or plan ICOCA pickup at KIX", dueDate: "2027-03-15" },
+    { id: "prep-7", category: "Currency", title: "Arrange ¥30,000–¥40,000 cash & enable international ATM/card usage", dueDate: "2027-03-12" },
+    { id: "prep-8", category: "Attraction reservations", title: "Reserve teamLab Borderless, Shigetsu, Vegan Ramen Uzu, Fucha Bon & Fuji bus", dueDate: "2027-02-26" },
+    { id: "prep-9", category: "Important documents", title: "Complete Visit Japan Web QR codes (immigration + customs) & print backups", dueDate: "2027-03-17" },
+    { id: "prep-10", category: "Packing", title: "Download offline Google Maps (Osaka, Kyoto, Tokyo) & Japanese Translate pack", dueDate: "2027-03-18" }
+  ],
+
+  packingChecklist: [
+    { id: "pack-1", category: "Documents", title: "Passports (valid 6+ months) & printed Japan visa copies" },
+    { id: "pack-2", category: "Documents", title: "Flight tickets, hotel confirmations & Visit Japan Web QR screenshots" },
+    { id: "pack-3", category: "Documents", title: "Travel insurance policy PDF & emergency contacts" },
+    { id: "pack-4", category: "Documents", title: "Forex / zero-markup cards + ¥30,000–¥40,000 cash" },
+    { id: "pack-5", category: "Clothing", title: "Comfortable broken-in walking shoes (15,000–20,000 steps/day)" },
+    { id: "pack-6", category: "Clothing", title: "Light layers + packable windproof/rain jacket (late March ~8–17°C)" },
+    { id: "pack-7", category: "Clothing", title: "Slip-on socks (for temples & tatami rooms like Fucha Bon)" },
+    { id: "pack-8", category: "Electronics", title: "Type-A two-flat-pin Japan power adapter + multi-port USB charger" },
+    { id: "pack-9", category: "Electronics", title: "10,000mAh+ power bank (carry-on only) & charging cables" },
+    { id: "pack-10", category: "Toiletries", title: "Small hand towel / handkerchief (many Japanese restrooms lack paper towels)" },
+    { id: "pack-11", category: "Toiletries", title: "Zip-lock pouch for carrying trash (public bins are rare in Japan)" },
+    { id: "pack-12", category: "Medicines & essentials", title: "Personal prescriptions, pain relievers, blister plasters & ORS" },
+    { id: "pack-13", category: "Travel accessories", title: "Compact daypack + foldable tote bag for konbini & shopping" },
+    { id: "pack-14", category: "Travel accessories", title: "Small coin pouch (Japan uses ¥1–¥500 coins heavily) & Goshuincho (stamp book)" }
+  ],
+
+  phrasebook: [
+    { id: "pb1", category: "Greetings", jp: "おはようございます / こんにちは", romaji: "Ohayō gozaimasu / Konnichiwa", en: "Good morning / Hello" },
+    { id: "pb2", category: "Greetings", jp: "すみません", romaji: "Sumimasen", en: "Excuse me / Sorry / To get staff attention" },
+    { id: "pb3", category: "Greetings", jp: "ありがとうございます", romaji: "Arigatō gozaimasu", en: "Thank you very much" },
+    { id: "pb4", category: "Directions", jp: "駅はどこですか？", romaji: "Eki wa doko desu ka?", en: "Where is the train station?" },
+    { id: "pb5", category: "Directions", jp: "これは東京行きですか？", romaji: "Kore wa Tōkyō-yuki desu ka?", en: "Does this train go to Tokyo?" },
+    { id: "pb6", category: "Restaurant", jp: "二人です", romaji: "Futari desu", en: "Table for two" },
+    { id: "pb7", category: "Restaurant", jp: "英語のメニューはありますか？", romaji: "Eigo no menyū wa arimasu ka?", en: "Do you have an English menu?" },
+    { id: "pb8", category: "Restaurant", jp: "お会計お願いします", romaji: "Okaikei onegaishimasu", en: "Check / bill please" },
+    { id: "pb9", category: "Shopping", jp: "クレジットカードは使えますか？", romaji: "Kurejitto kādo wa tsukaemasu ka?", en: "Can I pay by credit card?" },
+    { id: "pb10", category: "Shopping", jp: "袋はいりません", romaji: "Fukuro wa irimasen", en: "No bag needed, thank you" },
+    { id: "pb11", category: "Shopping", jp: "免税できますか？", romaji: "Menzei dekimasu ka?", en: "Is tax-free available?" },
+    { id: "pb12", category: "Emergency", jp: "助けてください", romaji: "Tasukete kudasai", en: "Please help me" },
+    { id: "pb13", category: "Emergency", jp: "病院はどこですか？", romaji: "Byōin wa doko desu ka?", en: "Where is the hospital?" },
+    { id: "pb14", category: "Emergency", jp: "英語を話せる人はいますか？", romaji: "Eigo o hanaseru hito wa imasu ka?", en: "Is there someone who speaks English?" }
+  ],
+
+  emergencyInfo: {
+    numbers: [
+      { label: "Police", number: "110", note: "Free from any phone; English support available in major cities." },
+      { label: "Ambulance & Fire", number: "119", note: "Say 'Kyūkyū' (ambulance) or 'Kaji' (fire)." },
+      { label: "JNTO 24/7 Visitor Hotline", number: "050-3816-2787", note: "Official Japan National Tourism Organization 24-hour English helpline (emergencies, medical, disasters)." },
+      { label: "Medical Consultation (Tokyo)", number: "#7119", note: "24/7 nurse advice line in Tokyo to check if you need an ambulance." }
+    ],
+    embassy: {
+      name: "Embassy of India, Tokyo",
+      address: "2-2-11 Kudan-Minami, Chiyoda-ku, Tokyo 102-0074",
+      phone: "+81-3-3262-2391",
+      note: "Mon–Fri 09:00–17:30. Keep passport photo & visa PDF saved offline."
+    }
+  }
 };

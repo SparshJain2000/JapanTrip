@@ -9,6 +9,7 @@
   <meta name="application-name" content="Japan Guide 2027" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Japan 2027" />
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Open Graph / Link Preview -->
   <meta property="og:type" content="website" />
@@ -63,10 +64,15 @@
           <button class="nav-link" data-nav="stays">Stays &amp; Flights</button>
           <button class="nav-link" data-nav="fuji">Fuji, Crowds &amp; Shop</button>
           <button class="nav-link" data-nav="bookings">Budget &amp; Bookings</button>
+          <button class="nav-link" data-nav="toolkit">Toolkit</button>
         </nav>
 
         <!-- Quick Utility Actions -->
         <div class="header-actions">
+          <button id="travel-mode-btn" class="travel-mode-pill" data-action="toggle-travel-mode" title="Switch to Travel Mode" aria-pressed="false">
+            <span class="travel-mode-dot" aria-hidden="true"></span>
+            <span id="travel-mode-label">Travel</span>
+          </button>
           <button id="theme-toggle-btn" class="theme-toggle-btn" title="Switch to dark theme" aria-label="Toggle dark theme" aria-pressed="false">
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -145,7 +151,7 @@
           </div>
           <div class="converter-swap-row">
             <div class="rate-adjuster">
-              <label for="conv-rate">Rate (₹ per ¥1):</label>
+              <label for="conv-rate">Planning rate (₹ per ¥1):</label>
               <input id="conv-rate" type="number" inputmode="decimal" step="0.01" value="0.60" min="0.1" max="5" />
             </div>
             <button id="reset-rate-btn" class="text-btn" type="button">Reset 0.60</button>
@@ -164,7 +170,7 @@
               <button class="preset-chip" data-yen="14200">¥14,200 (Shinkansen)</button>
             </div>
           </div>
-          <p class="converter-note">Changing the rate updates all ¥ and ₹ estimates across this guide automatically.</p>
+          <p class="converter-note">This is an editable planning rate. Changing it updates all ¥ and ₹ estimates across this guide automatically.</p>
         </div>
       </div>
     </div>
@@ -172,5 +178,12 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

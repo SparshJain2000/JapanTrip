@@ -16,19 +16,37 @@
     searchAllDays: false,
     veganSubTab: "card",
     veganCityFilter: "All",
+    veganCategoryFilter: "All",
+    veganPriceFilter: "All",
     fullyVeganOnly: false,
+    veganFavOnly: false,
+    favouriteRestaurants: {},
     staysSubTab: "hotels",
     fujiSubTab: "mtfuji",
     crowdCityFilter: "All",
     shopCityFilter: "All",
+    itineraryView: "timeline",
+    expandedStops: {},
+    travelMode: false,
+    travelModeDay: null,
     bookingsCategoryFilter: "All",
     bookingsStatusFilter: "All",
     bookingsSubTab: "budget",
+    bookingMeta: {},
     budgetShowPerPerson: false,
     budgetFilterCat: "All",
+    budgetFilterCity: "All",
+    budgetFilterPayer: "All",
+    editingExpenseId: null,
     bookingActuals: {},
     customExpenses: [],
     showAddExpenseForm: false,
+    prepDone: {},
+    customPrepTasks: [],
+    packingDone: {},
+    customPackingItems: [],
+    toolkitSubTab: "phrases",
+    phraseCategoryFilter: "All",
     exchangeRate: DATA.meta.defaultExchangeRate,
     theme: "light",
     doneStops: {},
@@ -107,8 +125,103 @@
     stamp: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13"/></svg>`,
     search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
     copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
-    external: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>`
+    external: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>`,
+    chevron: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+    star: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
   };
+
+  function getTripCountdown() {
+    const now = new Date();
+    const todayIso = now.toISOString().slice(0, 10);
+    const start = new Date("2027-03-20T00:00:00+09:00");
+    const end = new Date("2027-03-29T23:59:59+09:00");
+    if (now < start) {
+      const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
+      return { status: "before", label: `${diffDays} days to Japan`, dayNum: 1 };
+    }
+    if (now <= end) {
+      const dayIdx = Math.min(10, Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1));
+      return { status: "during", label: `In Japan · Day ${dayIdx} (${todayIso})`, dayNum: dayIdx };
+    }
+    return { status: "after", label: "Trip completed · Mar 2027", dayNum: 1 };
+  }
+
+  function getPrepSummary() {
+    const bookings = DATA.bookings || [];
+    const prepList = [...(DATA.prepChecklist || []), ...(state.customPrepTasks || [])];
+    const isBooked = (b) => {
+      const meta = state.bookingMeta && state.bookingMeta[b.id];
+      if (meta && meta.status) return meta.status === "Booked" || meta.status === "Paid";
+      return !!state.bookedItems[b.id];
+    };
+    const isCancelled = (b) => {
+      const meta = state.bookingMeta && state.bookingMeta[b.id];
+      return meta && meta.status === "Cancelled";
+    };
+
+    const byCat = (catMatch) => {
+      const list = bookings.filter((b) => catMatch(b.category) && b.defaultStatus !== "Optional" && !isCancelled(b));
+      const done = list.filter(isBooked).length;
+      return { done, total: list.length };
+    };
+
+    const visa = byCat((c) => c === "Visa");
+    const flights = byCat((c) => c === "Flights");
+    const hotels = byCat((c) => c === "Hotels");
+    const attractions = byCat((c) => c === "Dining" || c === "Attraction");
+    const prepDoneCount = prepList.filter((p) => !!state.prepDone[p.id]).length;
+    const totalTasks = visa.total + flights.total + hotels.total + attractions.total + prepList.length;
+    const doneTasks = visa.done + flights.done + hotels.done + attractions.done + prepDoneCount;
+    const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+    return {
+      pct,
+      doneTasks,
+      totalTasks,
+      pillars: [
+        { label: "Visa", done: visa.done, total: visa.total },
+        { label: "Flights", done: flights.done, total: flights.total },
+        { label: "Accommodation", done: hotels.done, total: hotels.total },
+        { label: "Attractions", done: attractions.done, total: attractions.total },
+        { label: "Essentials", done: prepDoneCount, total: prepList.length }
+      ]
+    };
+  }
+
+  function getUpcomingTasks(limit) {
+    const today = new Date().toISOString().slice(0, 10);
+    const items = [];
+    (DATA.bookings || []).forEach((b) => {
+      const meta = (state.bookingMeta && state.bookingMeta[b.id]) || {};
+      const booked = meta.status ? (meta.status === "Booked" || meta.status === "Paid" || meta.status === "Cancelled") : !!state.bookedItems[b.id];
+      if (booked || b.defaultStatus === "Optional") return;
+      const due = b.bookBy || "2027-03-20";
+      const daysLeft = Math.ceil((new Date(due + "T00:00:00") - new Date(today + "T00:00:00")) / 86400000);
+      items.push({
+        id: b.id,
+        title: b.item,
+        due,
+        daysLeft,
+        kind: "booking",
+        category: b.category
+      });
+    });
+    (DATA.prepChecklist || []).forEach((p) => {
+      if (state.prepDone[p.id]) return;
+      const due = p.dueDate || "2027-03-18";
+      const daysLeft = Math.ceil((new Date(due + "T00:00:00") - new Date(today + "T00:00:00")) / 86400000);
+      items.push({
+        id: p.id,
+        title: p.title,
+        due,
+        daysLeft,
+        kind: "prep",
+        category: p.category
+      });
+    });
+    items.sort((a, b) => a.daysLeft - b.daysLeft);
+    return items.slice(0, limit || 4);
+  }
 
   function typeBadgeClass(type) {
     const map = {
@@ -133,7 +246,8 @@
 
   /* ---------- Navigation & Modals ---------- */
   function setTab(tab) {
-    const changed = state.activeTab !== tab;
+    const changed = state.activeTab !== tab || state.travelMode;
+    state.travelMode = false;
     state.activeTab = tab;
     saveState();
     render({ animate: changed });
@@ -144,9 +258,19 @@
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       const target = btn.getAttribute("data-nav");
       if (btn.classList.contains("nav-link") || btn.classList.contains("bottom-nav-item")) {
-        btn.classList.toggle("active", target === state.activeTab);
+        btn.classList.toggle("active", !state.travelMode && target === state.activeTab);
       }
     });
+    const tmBtn = document.getElementById("travel-mode-btn");
+    const tmLbl = document.getElementById("travel-mode-label");
+    if (tmBtn) {
+      tmBtn.classList.toggle("is-active", !!state.travelMode);
+      tmBtn.setAttribute("aria-pressed", String(!!state.travelMode));
+      tmBtn.setAttribute("title", state.travelMode ? "Exit Travel Mode to Plan Mode" : "Switch to Travel Mode");
+    }
+    if (tmLbl) {
+      tmLbl.textContent = state.travelMode ? "Plan Mode" : "Travel";
+    }
     const rateLbl = document.getElementById("header-rate-label");
     if (rateLbl) rateLbl.textContent = Number(state.exchangeRate).toFixed(2);
     applyTheme();
@@ -173,6 +297,10 @@
     const doneCount = allStops.filter((s) => state.doneStops[s.id]).length;
     const goshuinStops = allStops.filter((s) => s.goshuin);
     const stampCount = goshuinStops.filter((s) => state.goshuinStamps[s.id]).length;
+    const countdown = getTripCountdown();
+    const prep = getPrepSummary();
+    const upcoming = getUpcomingTasks(4);
+    const cityKanji = { osaka: "大阪", kyoto: "京都", tokyo: "東京" };
 
     // Recalculate total planned budget dynamically based on exchangeRate
     let totalInr = 0;
@@ -192,11 +320,12 @@
             <path d="M100 30C112 58 140 68 165 65C142 86 142 114 165 135C140 132 112 142 100 170C88 142 60 132 35 135C58 114 58 86 35 65C60 68 88 58 100 30Z" fill="white"/>
           </svg>
           <div class="hero-top-row">
-            <span class="hero-pill">20–29 March 2027</span>
+            <span class="hero-pill">20–29 March 2027 · 10 Days</span>
+            <span class="hero-pill">${esc(countdown.label)}</span>
             <span class="hero-pill">2 Travellers · 9 Nights</span>
             <span class="hero-pill hero-pill-vegan">${ICONS.leaf} Strictly Vegan</span>
           </div>
-          <h1 class="hero-title">Osaka, Kyoto &amp; Tokyo</h1>
+          <h1 class="hero-title">Japan 2027 · Osaka, Kyoto &amp; Tokyo</h1>
           <p class="hero-subtitle">A mobile-first cherry-blossom &amp; food guide built for two — complete with step-by-step transit, crowd-beating early starts, and a tap-to-show Japanese vegan card.</p>
 
           <div class="hero-route-ribbon" aria-label="Trip Route">
@@ -212,13 +341,95 @@
           </div>
 
           <div class="hero-cta-row">
-            <button class="hero-btn-light" data-action="go-day" data-day="1">
-              Open Day 1 Itinerary →
+            <button class="hero-btn-light" data-action="go-day" data-day="${countdown.dayNum}">
+              Open Day ${countdown.dayNum} Itinerary →
+            </button>
+            <button class="hero-btn-ghost" data-action="toggle-travel-mode">
+              Switch to Travel Mode
             </button>
             <button class="hero-btn-ghost" data-action="open-vegan-modal">
-              ${ICONS.leaf} Show Japanese Vegan Card
+              ${ICONS.leaf} Vegan Staff Card
             </button>
           </div>
+        </section>
+
+        <!-- Quick Access Shortcuts -->
+        <section class="quick-access-grid" aria-label="Quick access">
+          <button class="quick-access-btn" data-nav="itinerary"><span>📅</span><strong>Itinerary</strong></button>
+          <button class="quick-access-btn" data-nav="vegan"><span>🌱</span><strong>Vegan Food</strong></button>
+          <button class="quick-access-btn" data-nav="stays"><span>🏨</span><strong>Stays &amp; Air</strong></button>
+          <button class="quick-access-btn" data-action="go-budget-tracker"><span>💴</span><strong>Budget</strong></button>
+          <button class="quick-access-btn" data-action="go-bookings-list"><span>🎫</span><strong>Bookings</strong></button>
+          <button class="quick-access-btn" data-nav="toolkit"><span>🧰</span><strong>Toolkit</strong></button>
+          <button class="quick-access-btn" data-action="open-converter-modal"><span>⇄</span><strong>¥ ⇄ ₹</strong></button>
+          <button class="quick-access-btn" data-action="toggle-travel-mode"><span>🧭</span><strong>Travel Mode</strong></button>
+        </section>
+
+        <!-- Preparation Progress & Upcoming Tasks -->
+        <section class="grid-2">
+          <article class="card section-stack" style="gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+              <div>
+                <span class="section-kicker">Preparation Progress</span>
+                <h2 class="section-title" style="font-size:19px;">${prep.doneTasks}/${prep.totalTasks} tasks &amp; bookings ready</h2>
+              </div>
+              <span class="badge badge-vegan" style="font-size:13px;">${prep.pct}%</span>
+            </div>
+            <div class="budget-progress-track" style="height:8px;" aria-label="Preparation progress ${prep.pct}%">
+              <div class="budget-progress-fill" style="width:${Math.max(2, prep.pct)}%"></div>
+            </div>
+            <div class="prep-pillars-grid">
+              ${prep.pillars
+                .map(
+                  (p) => `
+                <div class="prep-pillar-pill ${p.total > 0 && p.done === p.total ? "is-complete" : ""}">
+                  <span>${esc(p.label)}</span>
+                  <strong>${p.done}/${p.total}</strong>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
+              <button class="btn-secondary" style="min-height:36px; font-size:12.5px;" data-action="go-prep-checklist">Open Prep Checklist →</button>
+              <button class="btn-secondary" style="min-height:36px; font-size:12.5px;" data-action="go-bookings-list">Manage Bookings →</button>
+            </div>
+          </article>
+
+          <article class="card section-stack" style="gap:10px;">
+            <div>
+              <span class="section-kicker">Next Up</span>
+              <h2 class="section-title" style="font-size:19px;">Upcoming Deadlines</h2>
+            </div>
+            ${
+              upcoming.length === 0
+                ? `<p style="margin:0; font-size:13.5px; color:var(--ink-secondary);">All core bookings and prep tasks are complete!</p>`
+                : `<div class="upcoming-list">
+                    ${upcoming
+                      .map((u) => {
+                        const urgLabel =
+                          u.daysLeft < 0
+                            ? `${Math.abs(u.daysLeft)}d overdue`
+                            : u.daysLeft === 0
+                            ? "Due today"
+                            : u.daysLeft <= 21
+                            ? `In ${u.daysLeft}d`
+                            : u.due;
+                        const urgCls = u.daysLeft < 0 ? "badge-caution" : u.daysLeft <= 21 ? "prio-must" : "badge-neutral";
+                        return `
+                          <button class="upcoming-row" data-action="${u.kind === "prep" ? "go-prep-checklist" : "go-bookings-list"}">
+                            <div class="upcoming-row-main">
+                              <span class="upcoming-row-title">${esc(u.title)}</span>
+                              <span class="upcoming-row-sub">${esc(u.category)} · Due ${esc(u.due)}</span>
+                            </div>
+                            <span class="badge ${urgCls}">${esc(urgLabel)}</span>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+            }
+          </article>
         </section>
 
         <!-- Progress & Quick Tools Strip -->
@@ -237,7 +448,7 @@
               <span class="stat-lbl">Goshuin stamps</span>
             </div>
             <div class="stat-item">
-              <span class="stat-val">16</span>
+              <span class="stat-val">${DATA.veganRestaurants.length}</span>
               <span class="stat-lbl">Vegan spots</span>
             </div>
           </div>
@@ -256,7 +467,10 @@
               <article class="card city-card" data-action="go-day" data-day="${city.days[0]}">
                 <div class="city-card-top">
                   <div>
-                    <h3 class="city-name">${esc(city.name)}</h3>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span class="city-kanji-badge" aria-hidden="true">${cityKanji[city.id] || "日本"}</span>
+                      <h3 class="city-name">${esc(city.name)}</h3>
+                    </div>
                     <span class="city-dates">${esc(city.dates)}</span>
                   </div>
                   <span class="badge badge-sakura">${city.nights} nights</span>
@@ -347,6 +561,7 @@
     const isDone = !!state.doneStops[stop.id];
     const isSkip = stop.priority === "Skip first";
     const hasStamp = !!state.goshuinStamps[stop.id];
+    const isExpanded = !!state.expandedStops[stop.id];
 
     let costHtml = "";
     if (stop.cost) {
@@ -355,7 +570,7 @@
     }
 
     return `
-      <article class="stop-card ${isSkip ? "is-skip" : ""} ${isDone ? "is-done" : ""}" data-stop-id="${esc(stop.id)}">
+      <article class="stop-card ${isSkip ? "is-skip" : ""} ${isDone ? "is-done" : ""} ${isExpanded ? "is-expanded" : ""}" data-stop-id="${esc(stop.id)}">
         <div class="stop-top">
           <div class="stop-badges">
             <span class="stop-time">${esc(stop.time)}</span>
@@ -363,46 +578,143 @@
             <span class="badge ${typeBadgeClass(stop.type)}">${esc(stop.type)}</span>
             <span class="badge ${priorityBadgeClass(stop.priority)}">${esc(stop.priority)}</span>
           </div>
-          <button class="stop-done-btn ${isDone ? "checked" : ""}" data-action="toggle-done" data-id="${esc(stop.id)}" aria-label="Mark stop done" title="Mark as visited">
-            ${ICONS.check}
-          </button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="stop-expand-btn ${isExpanded ? "is-open" : ""}" data-action="toggle-stop-expand" data-id="${esc(stop.id)}" aria-expanded="${isExpanded}" aria-label="${isExpanded ? "Collapse details" : "Expand details"}" title="${isExpanded ? "Collapse details" : "Expand details"}">
+              ${ICONS.chevron}
+            </button>
+            <button class="stop-done-btn ${isDone ? "checked" : ""}" data-action="toggle-done" data-id="${esc(stop.id)}" aria-label="Mark stop done" title="Mark as visited">
+              ${ICONS.check}
+            </button>
+          </div>
         </div>
 
-        <h3 class="stop-title">${esc(stop.stop)}</h3>
-        <p class="stop-desc">${esc(stop.whatToDo)}</p>
+        <h3 class="stop-title" data-action="toggle-stop-expand" data-id="${esc(stop.id)}" style="cursor:pointer;">${esc(stop.stop)}</h3>
 
         ${
-          stop.gettingThere
-            ? `<div class="stop-transit">${ICONS.transit}<span><strong>Getting there:</strong> ${esc(stop.gettingThere)}</span></div>`
-            : ""
-        }
+          !isExpanded
+            ? `
+          <p class="stop-desc stop-desc-compact">${esc(stop.whatToDo)}</p>
+          <div class="stop-footer">
+            <div>${costHtml || `<span class="stop-cost-inr">${stop.gettingThere ? "Tap to view transit & details" : ""}</span>`}</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="text-btn" style="font-size:12px;" data-action="toggle-stop-expand" data-id="${esc(stop.id)}">Details ▾</button>
+              <a class="map-link-btn" href="${mapUrl(stop.mapQuery)}" target="_blank" rel="noopener noreferrer">
+                ${ICONS.mapPin} Maps
+              </a>
+            </div>
+          </div>
+        `
+            : `
+          <p class="stop-desc">${esc(stop.whatToDo)}</p>
 
-        ${
-          stop.veganNote || stop.goshuin
-            ? `<div class="stop-callouts">
-                ${
-                  stop.veganNote
-                    ? `<span class="stop-vegan-note ${stop.veganWarn ? "is-warn" : ""}">${ICONS.leaf} ${esc(stop.veganNote)}</span>`
-                    : ""
-                }
-                ${
-                  stop.goshuin
-                    ? `<button class="stop-goshuin-btn ${hasStamp ? "collected" : ""}" data-action="toggle-stamp" data-id="${esc(stop.id)}" title="Tap when you collect this temple stamp">
-                        ${ICONS.stamp} ${hasStamp ? "Stamp collected ✓" : "Goshuin: " + esc(stop.goshuin)}
-                      </button>`
-                    : ""
-                }
-              </div>`
-            : ""
-        }
+          ${
+            stop.gettingThere
+              ? `<div class="stop-transit">${ICONS.transit}<span><strong>Getting there:</strong> ${esc(stop.gettingThere)}</span></div>`
+              : ""
+          }
 
-        <div class="stop-footer">
-          <div>${costHtml}</div>
-          <a class="map-link-btn" href="${mapUrl(stop.mapQuery)}" target="_blank" rel="noopener noreferrer">
-            ${ICONS.mapPin} Open in Maps
-          </a>
-        </div>
+          ${
+            stop.veganNote || stop.goshuin
+              ? `<div class="stop-callouts">
+                  ${
+                    stop.veganNote
+                      ? `<span class="stop-vegan-note ${stop.veganWarn ? "is-warn" : ""}">${ICONS.leaf} ${esc(stop.veganNote)}</span>`
+                      : ""
+                  }
+                  ${
+                    stop.goshuin
+                      ? `<button class="stop-goshuin-btn ${hasStamp ? "collected" : ""}" data-action="toggle-stamp" data-id="${esc(stop.id)}" title="Tap when you collect this temple stamp">
+                          ${ICONS.stamp} ${hasStamp ? "Stamp collected ✓" : "Goshuin: " + esc(stop.goshuin)}
+                        </button>`
+                      : ""
+                  }
+                </div>`
+              : ""
+          }
+
+          <div class="stop-footer">
+            <div>${costHtml}</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <a class="map-link-btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(stop.mapQuery)}" target="_blank" rel="noopener noreferrer">
+                ${ICONS.mapPin} Directions
+              </a>
+            </div>
+          </div>
+        `
+        }
       </article>
+    `;
+  }
+
+  function renderStopListItem(stop, dayInfo) {
+    const isDone = !!state.doneStops[stop.id];
+    const isSkip = stop.priority === "Skip first";
+    return `
+      <div class="stop-list-row ${isDone ? "is-done" : ""} ${isSkip ? "is-skip" : ""}">
+        <button class="stop-done-btn ${isDone ? "checked" : ""}" data-action="toggle-done" data-id="${esc(stop.id)}" aria-label="Mark ${esc(stop.stop)} done">
+          ${ICONS.check}
+        </button>
+        <div class="stop-list-main">
+          <div class="stop-list-meta">
+            <span class="stop-time">${esc(stop.time)}</span>
+            ${dayInfo ? `<span class="badge badge-neutral">Day ${dayInfo.day}</span>` : ""}
+            <span class="badge ${typeBadgeClass(stop.type)}">${esc(stop.type)}</span>
+            ${stop.cost ? `<span class="stop-cost-inr">${esc(stop.cost)}</span>` : ""}
+          </div>
+          <div class="stop-list-title">${esc(stop.stop)}</div>
+        </div>
+        <a class="map-link-btn" style="padding:6px 10px; font-size:12px;" href="${mapUrl(stop.mapQuery)}" target="_blank" rel="noopener noreferrer">
+          ${ICONS.mapPin}
+        </a>
+      </div>
+    `;
+  }
+
+  function renderItineraryMapView(entries, currentDay) {
+    const stops = entries.map((e) => e.stop);
+    const dirStops = stops.slice(0, 9);
+    let multiRouteUrl = "";
+    if (dirStops.length >= 2) {
+      const origin = encodeURIComponent(dirStops[0].mapQuery);
+      const dest = encodeURIComponent(dirStops[dirStops.length - 1].mapQuery);
+      const waypoints = dirStops
+        .slice(1, -1)
+        .map((s) => encodeURIComponent(s.mapQuery))
+        .join("|");
+      multiRouteUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? "&waypoints=" + waypoints : ""}&travelmode=transit`;
+    }
+    return `
+      <div class="card section-stack" style="gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <span class="section-kicker">Route &amp; Locations</span>
+            <h2 class="section-title" style="font-size:19px;">Day ${currentDay.day} Map Stops (${stops.length})</h2>
+          </div>
+          ${
+            multiRouteUrl
+              ? `<a class="btn-primary" style="min-height:38px; padding:0 14px; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;" href="${multiRouteUrl}" target="_blank" rel="noopener noreferrer">
+                  ${ICONS.mapPin} Open Full Day Route
+                </a>`
+              : ""
+          }
+        </div>
+        <div class="map-stop-list">
+          ${entries
+            .map(
+              ({ stop }, idx) => `
+            <div class="map-stop-row">
+              <span class="map-stop-num">${idx + 1}</span>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:700; font-size:14px; color:var(--ink);">${esc(stop.stop)}</div>
+                <div style="font-size:12px; color:var(--ink-muted);">${esc(stop.time)} · ${esc(stop.type)}${stop.gettingThere ? " · " + esc(stop.gettingThere) : ""}</div>
+              </div>
+              <a class="map-link-btn" href="${mapUrl(stop.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Map</a>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
     `;
   }
 
@@ -433,7 +745,11 @@
     });
 
     const skippedCount = currentDay.stops.filter((s) => s.priority === "Skip first").length;
+    const dayDoneCount = currentDay.stops.filter((s) => state.doneStops[s.id]).length;
+    const dayDonePct = currentDay.stops.length > 0 ? Math.round((dayDoneCount / currentDay.stops.length) * 100) : 0;
     const types = ["All", "Sight", "Food", "Transport", "Shop", "Stay"];
+    const viewMode = state.itineraryView || "timeline";
+    const allExpanded = visibleEntries.length > 0 && visibleEntries.every((e) => !!state.expandedStops[e.stop.id]);
 
     return `
       <div class="section-stack">
@@ -461,9 +777,12 @@
           <section class="day-hero-card">
             <div class="day-hero-meta">
               <span class="section-kicker">Day ${currentDay.day} · ${esc(currentDay.dateLabel)} · ${esc(currentDay.city)}</span>
-              <span class="badge badge-neutral">${currentDay.stops.length} stops</span>
+              <span class="badge ${dayDoneCount === currentDay.stops.length ? "badge-vegan" : "badge-neutral"}">${dayDoneCount}/${currentDay.stops.length} done (${dayDonePct}%)</span>
             </div>
             <h1 class="day-hero-title">${esc(currentDay.title)}</h1>
+            <div class="budget-progress-track" style="height:6px; margin:8px 0 10px;" aria-label="Day completion ${dayDonePct}%">
+              <div class="budget-progress-fill" style="width:${dayDonePct}%"></div>
+            </div>
             <div class="day-note-box">${esc(currentDay.summary)}</div>
             <div class="route-flow"><strong>Route order:</strong> ${esc(currentDay.route)}</div>
           </section>
@@ -490,6 +809,21 @@
             </button>
           </div>
 
+          <div class="chip-row" style="justify-content:space-between; align-items:center;">
+            <div class="itinerary-view-tabs" role="tablist" aria-label="Itinerary view">
+              <button class="filter-chip ${viewMode === "timeline" ? "active" : ""}" data-action="set-itinerary-view" data-val="timeline">Timeline</button>
+              <button class="filter-chip ${viewMode === "list" ? "active" : ""}" data-action="set-itinerary-view" data-val="list">List</button>
+              <button class="filter-chip ${viewMode === "map" ? "active" : ""}" data-action="set-itinerary-view" data-val="map">Map</button>
+            </div>
+            ${
+              viewMode === "timeline" && visibleEntries.length > 0
+                ? `<button class="text-btn" style="font-size:12px;" data-action="toggle-expand-all-stops" data-val="${allExpanded ? "collapse" : "expand"}">
+                    ${allExpanded ? "Collapse all" : "Expand all"}
+                  </button>`
+                : ""
+            }
+          </div>
+
           <div class="chip-row">
             <button class="filter-chip ${state.tiredMode ? "tired-active" : ""}" data-action="toggle-tired" title="Hide grey 'Skip first' stops">
               ${state.tiredMode ? "😴 Tired Mode ON (hiding " + skippedCount + ")" : "😴 Tired Mode"}
@@ -506,17 +840,19 @@
           </div>
         </section>
 
-        <!-- Timeline List -->
-        <section class="timeline-list">
-          ${
-            visibleEntries.length > 0
-              ? visibleEntries.map((entry) => renderStopCard(entry.stop, entry.dayInfo)).join("")
-              : `<div class="empty-state">
-                  <p style="margin:0 0 10px; font-weight:700;">No stops match your current filters.</p>
-                  <button class="btn-secondary" data-action="reset-itinerary-filters">Reset filters</button>
-                </div>`
-          }
-        </section>
+        <!-- Itinerary Content by View -->
+        ${
+          visibleEntries.length === 0
+            ? `<div class="empty-state">
+                <p style="margin:0 0 10px; font-weight:700;">No stops match your current filters.</p>
+                <button class="btn-secondary" data-action="reset-itinerary-filters">Reset filters</button>
+              </div>`
+            : viewMode === "map"
+            ? renderItineraryMapView(visibleEntries, currentDay)
+            : viewMode === "list"
+            ? `<section class="card stop-list-wrap">${visibleEntries.map((entry) => renderStopListItem(entry.stop, entry.dayInfo)).join("")}</section>`
+            : `<section class="timeline-list">${visibleEntries.map((entry) => renderStopCard(entry.stop, entry.dayInfo)).join("")}</section>`
+        }
 
         ${
           !isGlobalSearch && visibleEntries.length < totalBeforeFilter
@@ -532,9 +868,14 @@
   /* ---------- Render Vegan View ---------- */
   function renderVegan() {
     const sub = state.veganSubTab;
+    const categories = ["All", ...Array.from(new Set(DATA.veganRestaurants.map((r) => r.category).filter(Boolean)))];
+    const prices = ["All", "¥", "¥¥", "¥¥¥"];
     const filteredRestaurants = DATA.veganRestaurants.filter((r) => {
       if (state.veganCityFilter !== "All" && r.city !== state.veganCityFilter) return false;
+      if (state.veganCategoryFilter && state.veganCategoryFilter !== "All" && r.category !== state.veganCategoryFilter) return false;
+      if (state.veganPriceFilter && state.veganPriceFilter !== "All" && r.priceRange !== state.veganPriceFilter) return false;
       if (state.fullyVeganOnly && r.status !== "Fully vegan") return false;
+      if (state.veganFavOnly && !(state.favouriteRestaurants && state.favouriteRestaurants[r.id || r.place])) return false;
       return true;
     });
 
@@ -624,29 +965,76 @@
                 )
                 .join("")}
               <button class="filter-chip ${state.fullyVeganOnly ? "tired-active" : ""}" data-action="toggle-fully-vegan">
-                ${ICONS.leaf} Fully vegan only
+                ${ICONS.leaf} Verified vegan only
+              </button>
+              <button class="filter-chip ${state.veganFavOnly ? "active" : ""}" data-action="toggle-vegan-fav-only">
+                ${ICONS.star} Favourites
               </button>
             </div>
 
-            <div class="grid-2">
-              ${filteredRestaurants
+            <div class="chip-row">
+              ${categories
                 .map(
-                  (r) => `
-                <article class="card" style="display:flex; flex-direction:column; gap:8px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <span class="badge badge-neutral">${esc(r.city)} · ${esc(r.usedOn)}</span>
-                    <span class="badge ${r.status === "Fully vegan" ? "badge-vegan" : "badge-caution"}">${esc(r.status)}</span>
-                  </div>
-                  <h3 style="margin:2px 0 0; font-size:17px;">${esc(r.place)}</h3>
-                  <p style="margin:0; font-size:13.5px; color:var(--ink-secondary); flex:1;">${esc(r.notes)}</p>
-                  <div style="display:flex; justify-content:flex-end; margin-top:4px;">
-                    <a class="map-link-btn" href="${mapUrl(r.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Open in Maps</a>
-                  </div>
-                </article>
+                  (cat) => `
+                <button class="filter-chip ${state.veganCategoryFilter === cat ? "active" : ""}" data-action="set-vegan-cat" data-val="${esc(cat)}">
+                  ${cat === "All" ? "All cuisines" : esc(cat)}
+                </button>
+              `
+                )
+                .join("")}
+              ${prices
+                .map(
+                  (pr) => `
+                <button class="filter-chip ${state.veganPriceFilter === pr ? "active" : ""}" data-action="set-vegan-price" data-val="${esc(pr)}">
+                  ${pr === "All" ? "Any price" : esc(pr)}
+                </button>
               `
                 )
                 .join("")}
             </div>
+
+            ${
+              filteredRestaurants.length === 0
+                ? `<div class="empty-state card">
+                    <p style="margin:0 0 10px; font-weight:700;">No restaurants match these filters.</p>
+                    <button class="btn-secondary" data-action="reset-vegan-filters">Reset filters</button>
+                  </div>`
+                : `<div class="grid-2">
+                    ${filteredRestaurants
+                      .map((r) => {
+                        const rid = r.id || r.place;
+                        const isFav = !!(state.favouriteRestaurants && state.favouriteRestaurants[rid]);
+                        const isVerified = r.status === "Fully vegan";
+                        const checks = r.checks || {};
+                        return `
+                          <article class="card" style="display:flex; flex-direction:column; gap:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                              <span class="badge badge-neutral">${esc(r.city)} · ${esc(r.usedOn)}</span>
+                              <div style="display:flex; align-items:center; gap:6px;">
+                                ${r.priceRange ? `<span class="badge badge-neutral">${esc(r.priceRange)}</span>` : ""}
+                                <span class="badge ${isVerified ? "badge-vegan" : "badge-caution"}">${isVerified ? "Verified vegan" : "Ingredients need confirmation"}</span>
+                                <button class="fav-star-btn ${isFav ? "is-fav" : ""}" data-action="toggle-vegan-fav" data-id="${esc(rid)}" aria-label="Toggle favourite for ${esc(r.place)}" title="Save favourite">
+                                  ${ICONS.star}
+                                </button>
+                              </div>
+                            </div>
+                            <h3 style="margin:2px 0 0; font-size:17px;">${esc(r.place)}</h3>
+                            ${r.category ? `<div style="font-size:12px; font-weight:600; color:var(--ink-muted);">${esc(r.category)}${r.lastVerified ? " · Verified " + esc(r.lastVerified) : ""}</div>` : ""}
+                            <p style="margin:0; font-size:13.5px; color:var(--ink-secondary); flex:1;">${esc(r.notes)}</p>
+                            <div class="vegan-checks-row">
+                              <span class="check-pill ${checks.meat && checks.fish ? "ok" : "warn"}">${checks.meat && checks.fish ? "✓ No meat/fish" : "? Confirm meat/fish"}</span>
+                              <span class="check-pill ${checks.dashi ? "ok" : "warn"}">${checks.dashi ? "✓ No dashi/bonito" : "? Confirm dashi"}</span>
+                              <span class="check-pill ${checks.egg && checks.dairy ? "ok" : "warn"}">${checks.egg && checks.dairy ? "✓ No egg/dairy" : "? Confirm egg/dairy"}</span>
+                            </div>
+                            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                              <a class="map-link-btn" href="${mapUrl(r.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Open in Maps</a>
+                            </div>
+                          </article>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+            }
           </div>
         `
             : ""
@@ -1047,7 +1435,6 @@
     const items = DATA.bookings || [];
     const customList = Array.isArray(state.customExpenses) ? state.customExpenses : [];
 
-    // 1. Planned total from DATA.budgetSnapshot.categories
     let plannedTotalInr = 0;
     const catTotals = {};
     DATA.budgetSnapshot.categories.forEach((c) => {
@@ -1056,7 +1443,6 @@
       catTotals[c.name] = { name: c.name, plannedInr: inr, actualInr: 0 };
     });
 
-    // 2. Roll up booking actuals
     let bookingsEstInr = 0;
     let bookingsActualInr = 0;
     let bookingsWithActualCount = 0;
@@ -1080,8 +1466,10 @@
       }
     });
 
-    // 3. Roll up custom on-trip expenses
     let customTotalInr = 0;
+    let sparshInr = 0;
+    let ritikaInr = 0;
+    const cityTotals = { Osaka: 0, Kyoto: 0, Tokyo: 0, "Pre-trip / Other": 0 };
     customList.forEach((ex) => {
       const conv = toInrAndJpy(ex.amount, ex.currency || "JPY");
       customTotalInr += conv.inr;
@@ -1089,7 +1477,18 @@
       if (ex.method === "Cash") cashSpentJpy += conv.jpy;
       else if (ex.method === "ICOCA") icocaSpentJpy += conv.jpy;
       else cardSpentJpy += conv.jpy;
+      if (ex.paidBy === "Ritika") ritikaInr += conv.inr;
+      else sparshInr += conv.inr;
+      const cityKey = ex.city && cityTotals[ex.city] !== undefined ? ex.city : "Pre-trip / Other";
+      cityTotals[cityKey] += conv.inr;
     });
+
+    const filteredCustom = customList.filter((ex) => {
+      if (state.budgetFilterCity && state.budgetFilterCity !== "All" && (ex.city || "Pre-trip / Other") !== state.budgetFilterCity) return false;
+      if (state.budgetFilterPayer && state.budgetFilterPayer !== "All" && (ex.paidBy || "Sparsh") !== state.budgetFilterPayer) return false;
+      return true;
+    });
+    const editingExp = state.editingExpenseId ? customList.find((x) => x.id === state.editingExpenseId) : null;
 
     const totalActualInr = bookingsActualInr + customTotalInr;
     const remainingInr = plannedTotalInr - totalActualInr;
@@ -1122,7 +1521,7 @@
           <div class="card budget-kpi-card">
             <span class="section-kicker">Planned (${perLabel})</span>
             <div class="budget-kpi-val">${formatInr(plannedTotalInr / div)}</div>
-            <div class="budget-kpi-sub">~${formatJpy(Math.round((plannedTotalInr / div) / state.exchangeRate))} at ₹${Number(state.exchangeRate).toFixed(2)}/¥1</div>
+            <div class="budget-kpi-sub">~${formatJpy(Math.round((plannedTotalInr / div) / state.exchangeRate))} (Planning rate ₹${Number(state.exchangeRate).toFixed(2)}/¥1)</div>
           </div>
           <div class="card budget-kpi-card">
             <span class="section-kicker">Actual Spent</span>
@@ -1151,6 +1550,7 @@
               </button>
             </div>
             <div class="budget-utils-actions">
+              <button class="budget-mini-btn" data-action="export-budget-csv" title="Export expenses to CSV">Export CSV</button>
               <button class="budget-mini-btn" data-action="export-budget-json" title="Download budget backup">Export JSON</button>
               <label class="budget-mini-btn" style="display:inline-flex; align-items:center; cursor:pointer;" title="Restore budget backup">
                 Import JSON
@@ -1160,29 +1560,29 @@
           </div>
         </div>
 
-        <!-- Collapsible Add Expense Form -->
+        <!-- Collapsible Add / Edit Expense Form -->
         ${
           state.showAddExpenseForm
             ? `
           <form id="add-expense-form" class="card section-stack" style="gap:12px; border-color:var(--accent-border);">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h2 style="margin:0; font-family:var(--font-display); font-size:18px;">Log On-Trip Expense</h2>
+              <h2 style="margin:0; font-family:var(--font-display); font-size:18px;">${editingExp ? "Edit Expense" : "Log On-Trip Expense"}</h2>
               <span class="badge badge-neutral">Saved locally</span>
             </div>
             <div class="expense-form-grid">
               <div class="expense-field">
                 <label for="exp-title">What did you spend on?</label>
-                <input id="exp-title" type="text" required placeholder="e.g. Vegan ramen at T's TanTan" />
+                <input id="exp-title" type="text" required placeholder="e.g. Vegan ramen at T's TanTan" value="${editingExp ? esc(editingExp.title) : ""}" />
               </div>
               <div class="expense-field">
                 <label for="exp-amount">Amount</label>
-                <input id="exp-amount" type="number" inputmode="decimal" min="0" step="any" required placeholder="2400" />
+                <input id="exp-amount" type="number" inputmode="decimal" min="0" step="any" required placeholder="2400" value="${editingExp ? esc(editingExp.amount) : ""}" />
               </div>
               <div class="expense-field">
                 <label for="exp-currency">Currency</label>
                 <select id="exp-currency">
-                  <option value="JPY">¥ JPY</option>
-                  <option value="INR">₹ INR</option>
+                  <option value="JPY" ${!editingExp || editingExp.currency === "JPY" ? "selected" : ""}>¥ JPY</option>
+                  <option value="INR" ${editingExp && editingExp.currency === "INR" ? "selected" : ""}>₹ INR</option>
                 </select>
               </div>
             </div>
@@ -1190,27 +1590,46 @@
               <div class="expense-field">
                 <label for="exp-cat">Budget Category</label>
                 <select id="exp-cat">
-                  ${catOptions.map((c) => `<option value="${esc(c)}" ${c === "Food (everyday meals)" ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                  ${catOptions.map((c) => `<option value="${esc(c)}" ${(editingExp ? editingExp.category === c : c === "Food (everyday meals)") ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="expense-field">
+                <label for="exp-city">City</label>
+                <select id="exp-city">
+                  ${["Osaka", "Kyoto", "Tokyo", "Pre-trip / Other"].map((ct) => `<option value="${esc(ct)}" ${editingExp && editingExp.city === ct ? "selected" : ""}>${esc(ct)}</option>`).join("")}
                 </select>
               </div>
               <div class="expense-field">
                 <label for="exp-day">Trip Day</label>
                 <select id="exp-day">
-                  ${dayOptions.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
+                  ${dayOptions.map((d) => `<option value="${esc(d)}" ${editingExp && editingExp.day === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
                 </select>
               </div>
+            </div>
+            <div class="expense-form-grid">
               <div class="expense-field">
                 <label for="exp-method">Payment Method</label>
                 <select id="exp-method">
-                  <option value="Cash">Cash (¥)</option>
-                  <option value="Card">Card</option>
-                  <option value="ICOCA">ICOCA / Suica</option>
+                  <option value="Cash" ${!editingExp || editingExp.method === "Cash" ? "selected" : ""}>Cash (¥)</option>
+                  <option value="Card" ${editingExp && editingExp.method === "Card" ? "selected" : ""}>Card</option>
+                  <option value="ICOCA" ${editingExp && editingExp.method === "ICOCA" ? "selected" : ""}>ICOCA / Suica</option>
                 </select>
+              </div>
+              <div class="expense-field">
+                <label for="exp-payer">Paid By</label>
+                <select id="exp-payer">
+                  <option value="Sparsh" ${!editingExp || editingExp.paidBy === "Sparsh" ? "selected" : ""}>Sparsh</option>
+                  <option value="Ritika" ${editingExp && editingExp.paidBy === "Ritika" ? "selected" : ""}>Ritika</option>
+                </select>
+              </div>
+              <div class="expense-field">
+                <label for="exp-notes">Notes (optional)</label>
+                <input id="exp-notes" type="text" placeholder="Optional note..." value="${editingExp && editingExp.notes ? esc(editingExp.notes) : ""}" />
               </div>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button type="button" class="btn-secondary" data-action="toggle-add-expense">Cancel</button>
-              <button type="submit" class="btn-primary">Save Expense</button>
+              <button type="submit" class="btn-primary">${editingExp ? "Update Expense" : "Save Expense"}</button>
             </div>
           </form>
         `
@@ -1346,26 +1765,55 @@
           </div>
         </section>
 
-        <!-- On-Trip Custom Expenses & Payment Split -->
+        <!-- On-Trip Custom Expenses, City & Traveller Split -->
         <section class="card section-stack" style="gap:12px;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
             <div>
               <span class="section-kicker">On-Trip Ledger</span>
-              <h2 class="section-title" style="font-size:20px;">Custom Expenses (${customList.length})</h2>
+              <h2 class="section-title" style="font-size:20px;">Custom Expenses (${filteredCustom.length}/${customList.length})</h2>
             </div>
             <div class="payment-split-bar">
+              <span><strong>Sparsh:</strong> ${formatInr(sparshInr / div)}</span>
+              <span><strong>Ritika:</strong> ${formatInr(ritikaInr / div)}</span>
               <span><strong>Cash:</strong> ${formatJpy(cashSpentJpy / div)}</span>
               <span><strong>Card:</strong> ${formatJpy(cardSpentJpy / div)}</span>
               <span><strong>ICOCA:</strong> ${formatJpy(icocaSpentJpy / div)}</span>
             </div>
           </div>
 
+          <div class="payment-split-bar" style="justify-content:flex-start;">
+            ${Object.entries(cityTotals)
+              .map(([ct, amt]) => `<span><strong>${esc(ct)}:</strong> ${formatInr(amt / div)}</span>`)
+              .join("")}
+          </div>
+
+          <div class="chip-row">
+            ${["All", "Osaka", "Kyoto", "Tokyo", "Pre-trip / Other"]
+              .map(
+                (ct) => `
+              <button class="filter-chip ${state.budgetFilterCity === ct ? "active" : ""}" data-action="set-budget-city" data-val="${esc(ct)}">
+                ${ct === "All" ? "All cities" : esc(ct)}
+              </button>
+            `
+              )
+              .join("")}
+            ${["All", "Sparsh", "Ritika"]
+              .map(
+                (p) => `
+              <button class="filter-chip ${state.budgetFilterPayer === p ? "active" : ""}" data-action="set-budget-payer" data-val="${esc(p)}">
+                ${p === "All" ? "Both travellers" : "Paid by " + esc(p)}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+
           ${
-            customList.length === 0
-              ? `<p style="margin:0; font-size:13.5px; color:var(--ink-muted);">No custom on-trip expenses logged yet. Tap <strong>+ Add On-Trip Expense</strong> above to record meals, konbini snacks, or transit.</p>`
+            filteredCustom.length === 0
+              ? `<p style="margin:0; font-size:13.5px; color:var(--ink-muted);">${customList.length === 0 ? "No custom on-trip expenses logged yet. Tap <strong>+ Add On-Trip Expense</strong> above to record meals, konbini snacks, or transit." : "No expenses match the selected city or traveller filter."}</p>`
               : `
             <div class="section-stack" style="gap:8px;">
-              ${customList
+              ${filteredCustom
                 .slice()
                 .reverse()
                 .map((ex) => {
@@ -1375,14 +1823,16 @@
                       <div>
                         <div style="font-weight:700; font-size:14.5px; color:var(--ink);">${esc(ex.title)}</div>
                         <div style="font-size:12px; color:var(--ink-muted);">
-                          ${esc(ex.day)} · ${esc(ex.category)} · <strong>${esc(ex.method)}</strong>
+                          ${esc(ex.day)} · ${esc(ex.city || "Pre-trip / Other")} · ${esc(ex.category)} · <strong>${esc(ex.method)}</strong> · Paid by <strong>${esc(ex.paidBy || "Sparsh")}</strong>
                         </div>
+                        ${ex.notes ? `<div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">${esc(ex.notes)}</div>` : ""}
                       </div>
-                      <div style="display:flex; align-items:center; gap:10px;">
+                      <div style="display:flex; align-items:center; gap:8px;">
                         <div style="text-align:right;">
                           <div style="font-weight:700; color:var(--accent); font-size:14px;">${ex.currency === "INR" ? formatInr(ex.amount / div) : formatJpy(ex.amount / div)}</div>
                           <div style="font-size:11.5px; color:var(--ink-muted);">~${ex.currency === "INR" ? formatJpy(conv.jpy / div) : formatInr(conv.inr / div)}</div>
                         </div>
+                        <button class="budget-mini-btn" data-action="edit-custom-expense" data-id="${esc(ex.id)}" aria-label="Edit ${esc(ex.title)}">Edit</button>
                         <button class="budget-mini-btn" data-action="delete-custom-expense" data-id="${esc(ex.id)}" aria-label="Delete ${esc(ex.title)}">✕</button>
                       </div>
                     </div>
@@ -1410,6 +1860,7 @@
         <div class="subtabs-wrap" role="tablist">
           <button class="subtab-btn ${state.bookingsSubTab === "budget" ? "active" : ""}" data-action="set-bookings-subtab" data-val="budget">Budget Tracker</button>
           <button class="subtab-btn ${state.bookingsSubTab === "bookings" ? "active" : ""}" data-action="set-bookings-subtab" data-val="bookings">Bookings (${items.length})</button>
+          <button class="subtab-btn ${state.bookingsSubTab === "prep" ? "active" : ""}" data-action="set-bookings-subtab" data-val="prep">Prep Checklist</button>
         </div>
       </div>
     `;
@@ -1419,6 +1870,14 @@
         <div class="section-stack">
           ${subTabBar}
           ${renderBudgetTracker()}
+        </div>
+      `;
+    }
+    if (state.bookingsSubTab === "prep") {
+      return `
+        <div class="section-stack">
+          ${subTabBar}
+          ${renderPrepChecklist()}
         </div>
       `;
     }
@@ -1510,7 +1969,8 @@
             ${filtered
               .map((b) => {
                 const isBooked = !!state.bookedItems[b.id];
-                const statusLabel = isBooked ? "Booked" : b.defaultStatus;
+                const meta = (state.bookingMeta && state.bookingMeta[b.id]) || {};
+                const customStatus = meta.status || (isBooked ? "Booked" : b.defaultStatus === "Optional" ? "Optional" : "Pending");
                 const amt = bookingAmounts(b);
                 const bookBy = formatBookBy(b.bookBy);
                 const hasConflict = b.notes && b.notes.includes("CONFLICT:");
@@ -1519,7 +1979,7 @@
                     <div class="booking-card-top">
                       <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                         <span class="badge badge-neutral">#${b.num} · ${esc(b.category)}</span>
-                        <span class="badge ${isBooked ? "booking-status-booked" : b.defaultStatus === "Optional" ? "booking-status-optional" : "booking-status-pending"}">${esc(statusLabel)}</span>
+                        <span class="badge ${customStatus === "Booked" || customStatus === "Paid" ? "booking-status-booked" : customStatus === "Cancelled" ? "badge-caution" : b.defaultStatus === "Optional" ? "booking-status-optional" : "booking-status-pending"}">${esc(customStatus)}</span>
                         ${
                           !isBooked && bookBy.urgency !== "normal"
                             ? `<span class="badge ${bookBy.urgency === "overdue" ? "badge-caution" : "prio-must"}">${esc(bookBy.hint)}</span>`
@@ -1536,6 +1996,8 @@
                     <div class="booking-meta-row">
                       <span><strong>For:</strong> ${esc(b.forDates)}</span>
                       <span><strong>Book by:</strong> ${esc(bookBy.label)}</span>
+                      ${meta.ref ? `<span><strong>Ref:</strong> ${esc(meta.ref)}</span>` : ""}
+                      ${meta.cancelBy ? `<span><strong>Free cancel by:</strong> ${esc(meta.cancelBy)}</span>` : ""}
                     </div>
 
                     <div class="booking-cost-row">
@@ -1558,6 +2020,28 @@
                         : ""
                     }
 
+                    <details class="booking-edit-details">
+                      <summary>Edit status, ref # &amp; cancellation deadline</summary>
+                      <div class="booking-edit-grid">
+                        <label>
+                          <span>Status</span>
+                          <select data-action="update-booking-meta" data-id="${esc(b.id)}" data-field="status">
+                            ${["Not started", "Pending", "Booked", "Paid", "Cancelled"]
+                              .map((st) => `<option value="${st}" ${customStatus === st ? "selected" : ""}>${st}</option>`)
+                              .join("")}
+                          </select>
+                        </label>
+                        <label>
+                          <span>Confirmation / Ref #</span>
+                          <input type="text" placeholder="e.g. ABC123" value="${esc(meta.ref || "")}" data-action="update-booking-meta" data-id="${esc(b.id)}" data-field="ref" />
+                        </label>
+                        <label>
+                          <span>Cancellation deadline</span>
+                          <input type="date" value="${esc(meta.cancelBy || "")}" data-action="update-booking-meta" data-id="${esc(b.id)}" data-field="cancelBy" />
+                        </label>
+                      </div>
+                    </details>
+
                     ${
                       b.link
                         ? `
@@ -1573,6 +2057,364 @@
               .join("")}
           </div>
         `
+        }
+      </div>
+    `;
+  }
+
+  /* ---------- Render Preparation Checklist ---------- */
+  function renderPrepChecklist() {
+    const allTasks = [...(DATA.prepChecklist || []), ...(state.customPrepTasks || [])];
+    const doneCount = allTasks.filter((t) => !!state.prepDone[t.id]).length;
+    const pct = allTasks.length > 0 ? Math.round((doneCount / allTasks.length) * 100) : 0;
+
+    return `
+      <div class="section-stack">
+        <section class="card section-stack" style="gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+            <div>
+              <span class="section-kicker">Pre-Trip Readiness</span>
+              <h2 class="section-title" style="font-size:20px;">${doneCount}/${allTasks.length} preparation tasks done</h2>
+            </div>
+            <span class="badge badge-vegan">${pct}%</span>
+          </div>
+          <div class="budget-progress-track" style="height:8px;">
+            <div class="budget-progress-fill" style="width:${Math.max(2, pct)}%"></div>
+          </div>
+        </section>
+
+        <form id="add-prep-form" class="card section-stack" style="gap:10px;">
+          <div style="font-weight:700; font-size:14.5px;">Add Custom Prep Task</div>
+          <div class="expense-form-grid">
+            <div class="expense-field">
+              <label for="prep-title">Task</label>
+              <input id="prep-title" type="text" required placeholder="e.g. Print Narita Express timetable" />
+            </div>
+            <div class="expense-field">
+              <label for="prep-cat">Category</label>
+              <select id="prep-cat">
+                ${["Visa documents", "Flights", "Hotels", "Travel insurance", "SIM/eSIM", "IC cards", "Currency", "Attraction reservations", "Packing", "Important documents"]
+                  .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`)
+                  .join("")}
+              </select>
+            </div>
+            <div class="expense-field">
+              <label for="prep-due">Due date (optional)</label>
+              <input id="prep-due" type="date" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;">+ Add Task</button>
+          </div>
+        </form>
+
+        <div class="section-stack" style="gap:8px;">
+          ${allTasks
+            .map((t) => {
+              const isDone = !!state.prepDone[t.id];
+              const isCustom = String(t.id).startsWith("cprep-");
+              return `
+                <article class="card checklist-row ${isDone ? "is-done" : ""}">
+                  <button class="stop-done-btn ${isDone ? "checked" : ""}" data-action="toggle-prep-task" data-id="${esc(t.id)}" aria-label="Toggle ${esc(t.title)}">
+                    ${ICONS.check}
+                  </button>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:2px;">
+                      <span class="badge badge-neutral">${esc(t.category)}</span>
+                      ${t.dueDate ? `<span style="font-size:11.5px; color:var(--ink-muted);">Due ${esc(t.dueDate)}</span>` : ""}
+                    </div>
+                    <div class="checklist-title">${esc(t.title)}</div>
+                  </div>
+                  ${
+                    isCustom
+                      ? `<button class="budget-mini-btn" data-action="delete-prep-task" data-id="${esc(t.id)}" aria-label="Delete task">✕</button>`
+                      : ""
+                  }
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- Render Travel Mode (On-the-Ground Mobile Experience) ---------- */
+  function renderTravelMode() {
+    const countdown = getTripCountdown();
+    const activeDayNum = state.travelModeDay || countdown.dayNum || 1;
+    const dayObj = DATA.itineraryDays.find((d) => d.day === activeDayNum) || DATA.itineraryDays[0];
+    const nextStop = dayObj.stops.find((s) => !state.doneStops[s.id]) || dayObj.stops[dayObj.stops.length - 1];
+    const doneCount = dayObj.stops.filter((s) => state.doneStops[s.id]).length;
+    const cityMatch = DATA.meta.cities.find((c) => dayObj.shortCity && c.name.toLowerCase().includes(dayObj.shortCity.toLowerCase())) || DATA.meta.cities[0];
+    const hotelArea = DATA.hotelAreas.find((h) => h.city.toLowerCase().includes(cityMatch.name.toLowerCase())) || DATA.hotelAreas[0];
+    const nearbyVegan = DATA.veganRestaurants.filter((r) => r.city.toLowerCase() === cityMatch.name.toLowerCase());
+
+    return `
+      <div class="section-stack">
+        <section class="travel-mode-banner">
+          <div>
+            <span class="hero-pill hero-pill-vegan">Travel Mode · Day ${dayObj.day} of 10</span>
+            <h1 style="margin:6px 0 2px; font-family:var(--font-display); font-size:24px;">${esc(dayObj.dateLabel)} · ${esc(dayObj.city)}</h1>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">${esc(dayObj.title)} (${doneCount}/${dayObj.stops.length} done)</p>
+          </div>
+          <button class="btn-secondary" data-action="toggle-travel-mode">Exit to Plan Mode</button>
+        </section>
+
+        <!-- Manual Day Selector -->
+        <div class="day-pills-scroll" role="tablist" aria-label="Travel Mode day selector">
+          ${DATA.itineraryDays
+            .map(
+              (d) => `
+            <button class="day-pill ${d.day === dayObj.day ? "active" : ""}" data-action="set-travel-day" data-day="${d.day}">
+              <span class="day-pill-num">Day ${d.day}</span>
+              <span class="day-pill-date">${esc(d.dateLabel)}</span>
+              <span class="day-pill-city">${esc(d.shortCity)}</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+
+        <!-- Quick On-Trip Actions -->
+        <div class="travel-quick-actions">
+          <button class="btn-primary" style="min-height:44px;" data-action="open-vegan-modal">${ICONS.leaf} Vegan Staff Card</button>
+          <button class="btn-secondary" style="min-height:44px;" data-action="travel-quick-expense">💴 + Quick Expense</button>
+          <button class="btn-secondary" style="min-height:44px;" data-action="open-converter-modal">⇄ ¥⇄₹</button>
+          <button class="btn-secondary" style="min-height:44px;" data-nav="toolkit">🆘 Phrases &amp; SOS</button>
+        </div>
+
+        <!-- Next Activity Spotlight -->
+        ${
+          nextStop
+            ? `
+          <section class="card next-stop-spotlight">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="section-kicker">${state.doneStops[nextStop.id] ? "All Stops Completed Today" : "Next Up"} · ${esc(nextStop.time)}</span>
+              <span class="badge ${typeBadgeClass(nextStop.type)}">${esc(nextStop.type)}</span>
+            </div>
+            <h2 style="margin:4px 0 6px; font-family:var(--font-display); font-size:21px;">${esc(nextStop.stop)}</h2>
+            <p style="margin:0 0 8px; font-size:14px; color:var(--ink-secondary);">${esc(nextStop.whatToDo)}</p>
+            ${nextStop.gettingThere ? `<div class="stop-transit" style="margin-bottom:10px;">${ICONS.transit}<span>${esc(nextStop.gettingThere)}</span></div>` : ""}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn-primary" style="min-height:44px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; flex:1; justify-content:center;" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(nextStop.mapQuery)}" target="_blank" rel="noopener noreferrer">
+                ${ICONS.mapPin} Navigate Now
+              </a>
+              <button class="btn-secondary" style="min-height:44px;" data-action="toggle-done" data-id="${esc(nextStop.id)}">
+                ${state.doneStops[nextStop.id] ? "✓ Completed (Undo)" : "✓ Mark Done"}
+              </button>
+            </div>
+          </section>
+        `
+            : ""
+        }
+
+        <!-- Today's Compact Schedule -->
+        <section class="card section-stack" style="gap:8px;">
+          <span class="section-kicker">Today's Stops (${doneCount}/${dayObj.stops.length})</span>
+          <div class="stop-list-wrap">
+            ${dayObj.stops.map((s) => renderStopListItem(s, null)).join("")}
+          </div>
+        </section>
+
+        <!-- Hotel Base & Nearby Vegan Spots -->
+        <section class="grid-2">
+          <article class="card section-stack" style="gap:8px;">
+            <span class="section-kicker">Basecamp · ${esc(hotelArea.city)}</span>
+            <h3 style="margin:0; font-size:17px;">${esc(hotelArea.area)}</h3>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">${esc(hotelArea.closeTo)}</p>
+            <div>
+              <a class="map-link-btn" href="${mapUrl(hotelArea.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Open Base Area in Maps</a>
+            </div>
+          </article>
+
+          <article class="card section-stack" style="gap:8px;">
+            <span class="section-kicker">Vegan Spots in ${esc(cityMatch.name)} (${nearbyVegan.length})</span>
+            <div class="section-stack" style="gap:6px;">
+              ${nearbyVegan
+                .slice(0, 4)
+                .map(
+                  (r) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
+                  <div>
+                    <strong>${esc(r.place)}</strong>
+                    <div style="font-size:11.5px; color:var(--ink-muted);">${esc(r.status)} · ${esc(r.usedOn)}</div>
+                  </div>
+                  <a class="map-link-btn" style="padding:5px 9px; font-size:11.5px;" href="${mapUrl(r.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin}</a>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </article>
+        </section>
+      </div>
+    `;
+  }
+
+  /* ---------- Render Travel Toolkit ---------- */
+  function renderToolkit() {
+    const sub = state.toolkitSubTab || "phrases";
+    const phrases = (DATA.phrasebook || []).filter(
+      (p) => !state.phraseCategoryFilter || state.phraseCategoryFilter === "All" || p.category === state.phraseCategoryFilter
+    );
+    const phraseCats = ["All", ...Array.from(new Set((DATA.phrasebook || []).map((p) => p.category)))];
+    const packList = [...(DATA.packingChecklist || []), ...(state.customPackingItems || [])];
+    const packDoneCount = packList.filter((p) => !!state.packingDone[p.id]).length;
+    const packPct = packList.length > 0 ? Math.round((packDoneCount / packList.length) * 100) : 0;
+    const isOfflineReady = "serviceWorker" in navigator && location.protocol !== "file:";
+
+    return `
+      <div class="section-stack">
+        <div class="section-header">
+          <span class="section-kicker">On-The-Ground Utilities</span>
+          <h1 class="section-title">Travel Toolkit</h1>
+          <p class="section-desc">Japanese phrasebook, packing checklist, verified emergency numbers, and offline readiness.</p>
+        </div>
+
+        <div class="subtabs-wrap" role="tablist">
+          <button class="subtab-btn ${sub === "phrases" ? "active" : ""}" data-action="set-toolkit-sub" data-val="phrases">Phrasebook</button>
+          <button class="subtab-btn ${sub === "packing" ? "active" : ""}" data-action="set-toolkit-sub" data-val="packing">Packing (${packDoneCount}/${packList.length})</button>
+          <button class="subtab-btn ${sub === "emergency" ? "active" : ""}" data-action="set-toolkit-sub" data-val="emergency">Emergency &amp; Offline</button>
+        </div>
+
+        ${
+          sub === "phrases"
+            ? `
+          <div class="section-stack" style="gap:12px;">
+            <div class="chip-row">
+              ${phraseCats
+                .map(
+                  (c) => `
+                <button class="filter-chip ${state.phraseCategoryFilter === c ? "active" : ""}" data-action="set-phrase-cat" data-val="${esc(c)}">${esc(c)}</button>
+              `
+                )
+                .join("")}
+            </div>
+            <div class="grid-2">
+              ${phrases
+                .map(
+                  (p) => `
+                <article class="card phrase-card">
+                  <span class="badge badge-neutral" style="align-self:flex-start;">${esc(p.category)}</span>
+                  <div class="phrase-jp">${esc(p.jp)}</div>
+                  <div class="phrase-romaji">${esc(p.romaji)}</div>
+                  <div class="phrase-en">${esc(p.en)}</div>
+                  <div class="phrase-actions">
+                    <span></span>
+                    <button class="btn-secondary" style="min-height:36px; padding:6px 12px; font-size:12px;" data-action="copy-text" data-text="${esc(p.jp)}">
+                      ${ICONS.copy} Copy
+                    </button>
+                  </div>
+                </article>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+            : ""
+        }
+
+        ${
+          sub === "packing"
+            ? `
+          <div class="section-stack" style="gap:12px;">
+            <section class="card section-stack" style="gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div>
+                  <span class="section-kicker">Packing Progress</span>
+                  <h2 class="section-title" style="font-size:19px;">${packDoneCount}/${packList.length} packed</h2>
+                </div>
+                <span class="badge badge-vegan">${packPct}%</span>
+              </div>
+              <div class="budget-progress-track" style="height:8px;">
+                <div class="budget-progress-fill" style="width:${Math.max(2, packPct)}%"></div>
+              </div>
+            </section>
+
+            <form id="add-packing-form" class="card section-stack" style="gap:10px;">
+              <div style="font-weight:700; font-size:14.5px;">Add Custom Packing Item</div>
+              <div class="expense-form-grid">
+                <div class="expense-field">
+                  <label for="pack-title">Item</label>
+                  <input id="pack-title" type="text" required placeholder="e.g. Sunglasses & lip balm" />
+                </div>
+                <div class="expense-field">
+                  <label for="pack-cat">Category</label>
+                  <select id="pack-cat">
+                    ${["Documents", "Clothing", "Electronics", "Toiletries", "Medicines & essentials", "Travel accessories"]
+                      .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`)
+                      .join("")}
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn-primary" style="min-height:36px; padding:0 14px; font-size:13px;">+ Add Item</button>
+              </div>
+            </form>
+
+            <div class="section-stack" style="gap:8px;">
+              ${packList
+                .map((p) => {
+                  const isDone = !!state.packingDone[p.id];
+                  const isCustom = String(p.id).startsWith("cpack-");
+                  return `
+                    <article class="card checklist-row ${isDone ? "is-done" : ""}">
+                      <button class="stop-done-btn ${isDone ? "checked" : ""}" data-action="toggle-pack-item" data-id="${esc(p.id)}" aria-label="Toggle ${esc(p.title)}">
+                        ${ICONS.check}
+                      </button>
+                      <div style="flex:1; min-width:0;">
+                        <span class="badge badge-neutral">${esc(p.category)}</span>
+                        <div class="checklist-title">${esc(p.title)}</div>
+                      </div>
+                      ${
+                        isCustom
+                          ? `<button class="budget-mini-btn" data-action="delete-pack-item" data-id="${esc(p.id)}" aria-label="Delete item">✕</button>`
+                          : ""
+                      }
+                    </article>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+            : ""
+        }
+
+        ${
+          sub === "emergency"
+            ? `
+          <div class="section-stack" style="gap:12px;">
+            <div class="grid-2">
+              ${(DATA.emergencyInfo.numbers || [])
+                .map(
+                  (n) => `
+                <article class="card section-stack" style="gap:6px;">
+                  <span class="section-kicker">${esc(n.label)}</span>
+                  <div style="font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--accent);">${esc(n.number)}</div>
+                  <p style="margin:0; font-size:13px; color:var(--ink-secondary);">${esc(n.note)}</p>
+                </article>
+              `
+                )
+                .join("")}
+            </div>
+            <article class="card section-stack" style="gap:6px;">
+              <span class="section-kicker">Embassy Contact</span>
+              <h3 style="margin:0; font-size:18px;">${esc(DATA.emergencyInfo.embassy.name)}</h3>
+              <p style="margin:0; font-size:13.5px; color:var(--ink-secondary);">${esc(DATA.emergencyInfo.embassy.address)}</p>
+              <div style="font-weight:700; font-size:14px;">Phone: ${esc(DATA.emergencyInfo.embassy.phone)}</div>
+              <p style="margin:0; font-size:12.5px; color:var(--ink-muted);">${esc(DATA.emergencyInfo.embassy.note)}</p>
+            </article>
+            <article class="card section-stack" style="gap:6px;">
+              <span class="section-kicker">Offline PWA Status</span>
+              <div style="font-weight:700; font-size:14.5px;">${isOfflineReady ? "✓ Offline caching enabled (Service Worker)" : "Local / file mode active"}</div>
+              <p style="margin:0; font-size:13px; color:var(--ink-secondary);">Itinerary, hotel areas, bookings, Japanese phrases, vegan card, and emergency info are stored locally and work without internet.</p>
+            </article>
+          </div>
+        `
+            : ""
         }
       </div>
     `;
@@ -1682,12 +2524,15 @@
       mount.classList.add("view-animate");
     }
 
-    if (state.activeTab === "overview") mount.innerHTML = renderOverview();
+    if (state.travelMode) {
+      mount.innerHTML = renderTravelMode();
+    } else if (state.activeTab === "overview") mount.innerHTML = renderOverview();
     else if (state.activeTab === "itinerary") mount.innerHTML = renderItinerary();
     else if (state.activeTab === "vegan") mount.innerHTML = renderVegan();
     else if (state.activeTab === "stays") mount.innerHTML = renderStays();
     else if (state.activeTab === "fuji") mount.innerHTML = renderFujiCrowdsShop();
     else if (state.activeTab === "bookings") mount.innerHTML = renderBookings();
+    else if (state.activeTab === "toolkit") mount.innerHTML = renderToolkit();
 
     // Center active day pill in mobile horizontal strip
     const activeDayPill = document.querySelector(".day-pill.active");
@@ -1888,6 +2733,163 @@
         setTab("bookings");
         break;
       }
+      case "go-bookings-list": {
+        state.bookingsSubTab = "bookings";
+        setTab("bookings");
+        break;
+      }
+      case "go-prep-checklist": {
+        state.bookingsSubTab = "prep";
+        setTab("bookings");
+        break;
+      }
+      case "toggle-travel-mode": {
+        state.travelMode = !state.travelMode;
+        saveState();
+        render({ animate: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        break;
+      }
+      case "set-travel-day": {
+        state.travelModeDay = parseInt(actionEl.getAttribute("data-day"), 10) || 1;
+        saveState();
+        render();
+        break;
+      }
+      case "travel-quick-expense": {
+        state.travelMode = false;
+        state.bookingsSubTab = "budget";
+        state.showAddExpenseForm = true;
+        setTab("bookings");
+        break;
+      }
+      case "open-converter-modal": {
+        openConverterModal();
+        break;
+      }
+      case "set-itinerary-view": {
+        state.itineraryView = val || "timeline";
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-stop-expand": {
+        state.expandedStops = state.expandedStops || {};
+        if (state.expandedStops[id]) delete state.expandedStops[id];
+        else state.expandedStops[id] = true;
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-expand-all-stops": {
+        const currentDay = DATA.itineraryDays.find((d) => d.day === state.selectedDay) || DATA.itineraryDays[0];
+        state.expandedStops = state.expandedStops || {};
+        const expand = val === "expand";
+        currentDay.stops.forEach((s) => {
+          if (expand) state.expandedStops[s.id] = true;
+          else delete state.expandedStops[s.id];
+        });
+        saveState();
+        render();
+        break;
+      }
+      case "set-vegan-cat": {
+        state.veganCategoryFilter = val;
+        saveState();
+        render();
+        break;
+      }
+      case "set-vegan-price": {
+        state.veganPriceFilter = val;
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-vegan-fav-only": {
+        state.veganFavOnly = !state.veganFavOnly;
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-vegan-fav": {
+        state.favouriteRestaurants = state.favouriteRestaurants || {};
+        if (state.favouriteRestaurants[id]) delete state.favouriteRestaurants[id];
+        else state.favouriteRestaurants[id] = true;
+        saveState();
+        render();
+        break;
+      }
+      case "reset-vegan-filters": {
+        state.veganCityFilter = "All";
+        state.veganCategoryFilter = "All";
+        state.veganPriceFilter = "All";
+        state.fullyVeganOnly = false;
+        state.veganFavOnly = false;
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-prep-task": {
+        state.prepDone = state.prepDone || {};
+        if (state.prepDone[id]) delete state.prepDone[id];
+        else state.prepDone[id] = true;
+        saveState();
+        render();
+        break;
+      }
+      case "delete-prep-task": {
+        state.customPrepTasks = (state.customPrepTasks || []).filter((t) => t.id !== id);
+        delete state.prepDone[id];
+        saveState();
+        render();
+        break;
+      }
+      case "set-toolkit-sub": {
+        state.toolkitSubTab = val || "phrases";
+        saveState();
+        render({ animate: true });
+        break;
+      }
+      case "set-phrase-cat": {
+        state.phraseCategoryFilter = val || "All";
+        saveState();
+        render();
+        break;
+      }
+      case "toggle-pack-item": {
+        state.packingDone = state.packingDone || {};
+        if (state.packingDone[id]) delete state.packingDone[id];
+        else state.packingDone[id] = true;
+        saveState();
+        render();
+        break;
+      }
+      case "delete-pack-item": {
+        state.customPackingItems = (state.customPackingItems || []).filter((p) => p.id !== id);
+        delete state.packingDone[id];
+        saveState();
+        render();
+        break;
+      }
+      case "set-budget-city": {
+        state.budgetFilterCity = val || "All";
+        saveState();
+        render();
+        break;
+      }
+      case "set-budget-payer": {
+        state.budgetFilterPayer = val || "All";
+        saveState();
+        render();
+        break;
+      }
+      case "edit-custom-expense": {
+        state.editingExpenseId = id;
+        state.showAddExpenseForm = true;
+        saveState();
+        render();
+        break;
+      }
       case "toggle-per-person": {
         state.budgetShowPerPerson = !state.budgetShowPerPerson;
         saveState();
@@ -1896,6 +2898,7 @@
       }
       case "toggle-add-expense": {
         state.showAddExpenseForm = !state.showAddExpenseForm;
+        if (!state.showAddExpenseForm) state.editingExpenseId = null;
         saveState();
         render();
         break;
@@ -1932,9 +2935,39 @@
         break;
       }
       case "delete-custom-expense": {
+        if (!window.confirm("Delete this expense?")) break;
         state.customExpenses = (state.customExpenses || []).filter((x) => x.id !== id);
+        if (state.editingExpenseId === id) state.editingExpenseId = null;
         saveState();
         render();
+        break;
+      }
+      case "export-budget-csv": {
+        const rows = [["Title", "Amount", "Currency", "INR Equivalent", "Category", "City", "Day", "Method", "Paid By", "Notes"]];
+        (state.customExpenses || []).forEach((ex) => {
+          const conv = toInrAndJpy(ex.amount, ex.currency || "JPY");
+          rows.push([
+            ex.title,
+            ex.amount,
+            ex.currency || "JPY",
+            conv.inr,
+            ex.category,
+            ex.city || "Pre-trip / Other",
+            ex.day,
+            ex.method,
+            ex.paidBy || "Sparsh",
+            ex.notes || ""
+          ]);
+        });
+        const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "japan-2027-expenses.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported expenses CSV");
         break;
       }
       case "export-budget-json": {
@@ -2091,6 +3124,18 @@
       }
       saveState();
       render();
+    } else if (target && target.matches && target.matches('[data-action="update-booking-meta"]')) {
+      const id = target.getAttribute("data-id");
+      const field = target.getAttribute("data-field");
+      state.bookingMeta = state.bookingMeta || {};
+      state.bookingMeta[id] = state.bookingMeta[id] || {};
+      state.bookingMeta[id][field] = target.value;
+      if (field === "status") {
+        if (target.value === "Booked" || target.value === "Paid") state.bookedItems[id] = true;
+        else if (target.value === "Not started" || target.value === "Pending" || target.value === "Cancelled") delete state.bookedItems[id];
+      }
+      saveState();
+      render();
     } else if (target && target.id === "import-budget-file" && target.files && target.files[0]) {
       const file = target.files[0];
       const reader = new FileReader();
@@ -2123,21 +3168,73 @@
       const amount = parseFloat(document.getElementById("exp-amount").value);
       const currency = document.getElementById("exp-currency").value || "JPY";
       const category = document.getElementById("exp-cat").value;
+      const city = document.getElementById("exp-city").value || "Pre-trip / Other";
       const day = document.getElementById("exp-day").value;
       const method = document.getElementById("exp-method").value || "Cash";
+      const paidBy = document.getElementById("exp-payer").value || "Sparsh";
+      const notes = (document.getElementById("exp-notes").value || "").trim();
       if (!title || !Number.isFinite(amount) || amount < 0) return;
 
       state.customExpenses = state.customExpenses || [];
-      state.customExpenses.push({
-        id: "exp-" + Date.now(),
-        title,
-        amount,
-        currency,
-        category,
-        day,
-        method
-      });
+      if (state.editingExpenseId) {
+        const idx = state.customExpenses.findIndex((x) => x.id === state.editingExpenseId);
+        if (idx !== -1) {
+          state.customExpenses[idx] = Object.assign({}, state.customExpenses[idx], {
+            title,
+            amount,
+            currency,
+            category,
+            city,
+            day,
+            method,
+            paidBy,
+            notes
+          });
+        }
+        state.editingExpenseId = null;
+      } else {
+        state.customExpenses.push({
+          id: "exp-" + Date.now(),
+          title,
+          amount,
+          currency,
+          category,
+          city,
+          day,
+          method,
+          paidBy,
+          notes
+        });
+      }
       state.showAddExpenseForm = false;
+      saveState();
+      render();
+    } else if (e.target && e.target.id === "add-prep-form") {
+      e.preventDefault();
+      const title = document.getElementById("prep-title").value.trim();
+      const category = document.getElementById("prep-cat").value;
+      const dueDate = document.getElementById("prep-due").value || "";
+      if (!title) return;
+      state.customPrepTasks = state.customPrepTasks || [];
+      state.customPrepTasks.push({
+        id: "cprep-" + Date.now(),
+        category,
+        title,
+        dueDate
+      });
+      saveState();
+      render();
+    } else if (e.target && e.target.id === "add-packing-form") {
+      e.preventDefault();
+      const title = document.getElementById("pack-title").value.trim();
+      const category = document.getElementById("pack-cat").value;
+      if (!title) return;
+      state.customPackingItems = state.customPackingItems || [];
+      state.customPackingItems.push({
+        id: "cpack-" + Date.now(),
+        category,
+        title
+      });
       saveState();
       render();
     }

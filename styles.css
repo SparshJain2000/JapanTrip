@@ -2478,3 +2478,428 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   Phase 1–10 Enhancements: Overview, Travel Mode, Collapsible Stops, Toolkit
+   ========================================================================== */
+
+/* Header Travel Mode Pill */
+.travel-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.travel-mode-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.travel-mode-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.travel-mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.travel-mode-pill.is-active .travel-mode-dot {
+  background: #fff;
+}
+
+@media (max-width: 440px) {
+  .travel-mode-pill {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+/* Overview Quick Access Grid */
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .quick-access-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+.quick-access-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 62px;
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.quick-access-btn span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.quick-access-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Prep Pillars & Upcoming Tasks */
+.prep-pillars-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prep-pillar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.prep-pillar-pill.is-complete {
+  background: var(--vegan-soft);
+  border-color: var(--vegan);
+  color: var(--vegan);
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcoming-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: border-color 0.14s ease;
+}
+
+.upcoming-row:hover {
+  border-color: var(--accent);
+}
+
+.upcoming-row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.upcoming-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upcoming-row-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* City Kanji Badge */
+.city-kanji-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Itinerary Collapsible Cards, List View & Map View */
+.stop-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.15s ease;
+}
+
+.stop-expand-btn.is-open svg {
+  transform: rotate(180deg);
+}
+
+.stop-desc-compact {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.itinerary-view-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.stop-list-wrap {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px;
+}
+
+.stop-list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stop-list-row:last-child {
+  border-bottom: none;
+}
+
+.stop-list-row.is-done .stop-list-title {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.stop-list-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.stop-list-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.map-stop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-stop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.map-stop-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Booking Inline Details Drawer */
+.booking-edit-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.5px;
+}
+
+.booking-edit-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  min-height: 28px;
+}
+
+.booking-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.booking-edit-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.booking-edit-grid input,
+.booking-edit-grid select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Checklists (Prep & Packing) */
+.checklist-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.checklist-row.is-done .checklist-title {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.checklist-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 3px;
+}
+
+/* Vegan Favourites & Dietary Check Pills */
+.fav-star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.fav-star-btn.is-fav {
+  color: #D97706;
+  border-color: #D97706;
+  background: rgba(217, 119, 6, 0.12);
+}
+
+.fav-star-btn.is-fav svg {
+  fill: #D97706;
+}
+
+.vegan-checks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.check-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
+.check-pill.ok {
+  background: var(--vegan-soft);
+  color: var(--vegan);
+}
+
+.check-pill.warn {
+  background: var(--caution-soft, rgba(217, 119, 6, 0.12));
+  color: var(--caution, #B45309);
+}
+
+/* Travel Mode Banner & Quick Actions */
+.travel-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--accent-border, var(--accent));
+}
+
+.travel-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .travel-quick-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.next-stop-spotlight {
+  border-left: 4px solid var(--accent);
+}
