@@ -1271,7 +1271,7 @@ window.JAPAN_GUIDE_DATA = {
       shortCity: "TYO",
       title: "Tokyo: Asakusa, Sumida, Kappabashi & Ueno",
       summary: "Fuji backup day if Friday is cloudy (Saturday buses are busier); Fucha Bon is booked today, so move it to Fri 26 if you swap.",
-      route: "Senso-ji & Nakamise → Sumida Park → Fucha Bon → Kappabashi Kitchen Town → Ueno Park & Shinobazu Pond → Hotel rest → Nataraj Ginza",
+      route: "Senso-ji & Nakamise → Sumida Park → Asakusa snacks → Fucha Bon → Kappabashi Kitchen Town → Ueno Park & Shinobazu Pond → Hotel rest → Nataraj Ginza",
       stops: [
         {
           id: "d8-1",
@@ -1298,6 +1298,21 @@ window.JAPAN_GUIDE_DATA = {
           veganNote: "",
           goshuin: "",
           mapQuery: "Sumida Park Asakusa Tokyo"
+        },
+        {
+          id: "d8-snack",
+          time: "09:30",
+          type: "Food",
+          priority: "Nice to have",
+          stop: "Asakusa street food & snacks (~09:30–10:30)",
+          whatToDo: "Best food day — go after Senso-ji. Must-try: Hatoya's Vegan Fruit Sandwiches (2-3-3 Asakusa, strawberry ~¥800, V), Funawa imo yokan (V), warabi mochi with kinako (V; skip custard daifuku). Likely vegan (ask/check): mitarashi dango, Kibidango Azuma (¥400/5), Tokiwado kaminari okoshi, amazake, daigaku imo, senbei (skip prawn). Dairy: Kagetsudo melon pan (ask about egg). See Food → Snacks for full list.",
+          gettingThere: "Walk from Sumida Park back into Asakusa / Nakamise side streets (2-3-3 Asakusa for Hatoya).",
+          cost: "¥400–¥1,500",
+          costYen: 800,
+          veganNote: "Mixed tags (V / V? / Dairy) — check Food → Snacks tab before buying.",
+          veganWarn: true,
+          goshuin: "",
+          mapQuery: "Hatoya Asakusa Tokyo"
         },
         {
           id: "d8-3",
@@ -1777,6 +1792,118 @@ window.JAPAN_GUIDE_DATA = {
     { id: "vr15", city: "Tokyo", place: "Nataraj (Ginza & Shibuya)", status: "Vegan options", category: "Indian", priceRange: "¥¥", usedOn: "Day 8 dinner & Day 9 lunch", notes: "Vegetarian Indian restaurant with vegan options, lunch buffet (~¥980) & clear ingredient signs.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: false }, lastVerified: "2026-12", mapQuery: "Nataraj Ginza Tokyo" },
     { id: "vr16", city: "Tokyo", place: "Nagi Shokudo (Shibuya)", status: "Fully vegan", category: "Japanese Set", priceRange: "¥¥", usedOn: "Day 9 dinner", notes: "Fully vegan set meals. Check closing time. Backup: Nataraj.", checks: { meat: true, fish: true, dashi: true, egg: true, dairy: true }, lastVerified: "2026-12", mapQuery: "Nagi Shokudo Shibuya Tokyo" }
   ],
+
+  foodGuide: {
+    tags: [
+      { code: "V", label: "Vegan", desc: "Confirmed plant-based." },
+      { code: "V?", label: "Likely vegan", desc: "Ask staff or read the label." },
+      { code: "Dairy", label: "Dairy (no egg)", desc: "Vegetarian with milk/butter, not vegan." },
+      { code: "Unverified", label: "Unverified", desc: "Couldn't confirm ingredients or plant milk." },
+      { code: "Skip", label: "Skip", desc: "Contains meat, fish, dashi, or egg." }
+    ],
+    snacksByPlace: [
+      {
+        areaId: "asakusa",
+        city: "Tokyo",
+        title: "Day 8, Sat 27 Mar · Asakusa & Ueno",
+        timing: "Best food day — go after Senso-ji (~09:30–10:30)",
+        summary: "Highest concentration of vegan-friendly Japanese sweets and street snacks on the route.",
+        items: [
+          { name: "Hatoya's Vegan Fruit Sandwiches", tag: "V", meta: "2-3-3 Asakusa · Strawberry ~¥800", note: "The viral vegan fruit sando.", mapQuery: "Hatoya Asakusa Tokyo" },
+          { name: "Warabi mochi with kinako", tag: "V", meta: "Asakusa stalls", note: "Vegan if it's the red-bean or kinako type. Skip custard daifuku." },
+          { name: "Funawa imo yokan", tag: "V", meta: "Sweet potato, sugar, agar", note: "Classic traditional sweet-potato jelly block.", mapQuery: "Funawa Asakusa Tokyo" },
+          { name: "Ameyoko (Ueno)", tag: "V", meta: "Ueno market", note: "Dried fruit, nuts, chestnuts, and fresh juice.", mapQuery: "Ameyoko Ueno Tokyo" },
+          { name: "Mitarashi dango", tag: "V?", meta: "Soy sauce & sugar glaze", note: "Usually vegan; ask to confirm no mirin/dashi in glaze." },
+          { name: "Kibidango Azuma", tag: "V?", meta: "¥400 for five", note: "Millet dango with kinako.", mapQuery: "Kibidango Azuma Asakusa Tokyo" },
+          { name: "Tokiwado kaminari okoshi", tag: "V?", meta: "Puffed rice, sugar, syrup", note: "Ask or check packet for honey or milk.", mapQuery: "Tokiwado Kaminarimon Asakusa Tokyo" },
+          { name: "Amazake", tag: "V?", meta: "Sweet fermented rice drink", note: "Usually rice + koji only; confirm no milk or honey." },
+          { name: "Daigaku imo", tag: "V?", meta: "Candied sweet potato", note: "Check that only sugar/soy/sesame are used (no honey)." },
+          { name: "Senbei", tag: "V?", meta: "Soy sauce, seaweed, or salt", note: "Kameya from the reel is unverified. Skip prawn (ebi) ones." },
+          { name: "Kagetsudo melon pan", tag: "Dairy", meta: "¥200 · 09:00–17:00", note: "Recipe has milk and butter; egg is not stated, so ask before buying.", mapQuery: "Asakusa Kagetsudo Tokyo" },
+          { name: "Fuglen Asakusa (coffee only)", tag: "Unverified", meta: "Coffee / cafe", note: "Unverified for plant milk, and its waffles have egg.", mapQuery: "Fuglen Asakusa Tokyo" }
+        ]
+      },
+      {
+        areaId: "osaka",
+        city: "Osaka",
+        title: "Osaka · Days 1–2",
+        timing: "The hardest food area for street snacks",
+        summary: "Osaka's famous street foods rely heavily on dashi, batter, egg, and meat. Lean on your planned vegan restaurants.",
+        items: [
+          { name: "Sweet potato, fruit sticks & konbini onigiri", tag: "V", meta: "Safe street / grab-and-go", note: "Pair with your planned vegan restaurants (Paprika Shokudo, Playpen Friends, MERCY)." },
+          { name: "Takoyaki, okonomiyaki & kushikatsu", tag: "Skip", meta: "Osaka street staples", note: "Batter/sauce use dashi, egg, octopus, or meat (except dedicated vegan/custom OKO)." },
+          { name: "Taiyaki, castella & crepes", tag: "Skip", meta: "Sweet stalls", note: "Contain egg and dairy." }
+        ]
+      },
+      {
+        areaId: "kyoto",
+        city: "Kyoto",
+        title: "Kyoto · Days 3–6",
+        timing: "Market & temple-lane snacks",
+        summary: "Lots of traditional mochi and matcha sweets; watch out for dashi in savoury snacks and dairy in soft serve.",
+        items: [
+          { name: "Nishiki Market · Mochi, dango, fruit & soy-milk items", tag: "V?", meta: "Nishiki Market", note: "Ask about pickles (sometimes use fish extract) and soy-milk doughnuts (egg?).", mapQuery: "Nishiki Market Kyoto" },
+          { name: "Nishiki Market · Tamagoyaki skewers", tag: "Skip", meta: "Nishiki Market", note: "Egg omelette skewers." },
+          { name: "Kiyomizu & Higashiyama · Yatsuhashi, dango, warabi mochi & matcha sweets", tag: "V?", meta: "Temple lanes", note: "Check labels/ask about egg or honey.", mapQuery: "Kiyomizu-dera Kyoto" },
+          { name: "Kiyomizu & Higashiyama · Matcha soft serve", tag: "Dairy", meta: "Temple lanes", note: "Contains milk/cream." },
+          { name: "Fushimi Inari · Inari sushi & miso dengaku", tag: "V?", meta: "Fushimi Inari stalls", note: "Check for dashi in the tofu pouch broth or miso glaze.", mapQuery: "Fushimi Inari Taisha Kyoto" },
+          { name: "Fushimi Inari · Kitsune udon", tag: "Skip", meta: "Noodle shops", note: "Broth is almost always bonito/fish dashi." },
+          { name: "Arashiyama · Kinako mochi, dango, yudofu or yuba", tag: "V?", meta: "Arashiyama", note: "Check the broth on yudofu (hot tofu) and yuba.", mapQuery: "Arashiyama Kyoto" }
+        ]
+      },
+      {
+        areaId: "fuji",
+        city: "Mt. Fuji",
+        title: "Day 7 · Mt. Fuji / Kawaguchiko",
+        timing: "Pack konbini snacks before the bus",
+        summary: "Limited vegan options around the lake; bring backup food from Tokyo.",
+        items: [
+          { name: "Shingen mochi", tag: "V", meta: "Kinako & brown-sugar syrup", note: "Usually vegan — check packet label to be sure." },
+          { name: "Hōtō & Yoshida udon", tag: "Skip", meta: "Local noodle dishes", note: "Skip unless the shop explicitly confirms vegan vegetable broth (no dashi/meat)." }
+        ]
+      }
+    ],
+    konbiniGuide: {
+      safeItems: [
+        "Ume (plum), kombu (kelp), or takuan (pickled radish) onigiri",
+        "Yaki-imo (roasted sweet potato)",
+        "Edamame, roasted chestnuts, nuts, and dried fruit",
+        "Soy milk (tounyuu), yokan (red-bean jelly), and plain rice crackers"
+      ],
+      allergenCheck: "Always scan the allergen box for 卵 (egg) or 乳 (milk), plus だし / かつお / エキス in the ingredient list.",
+      avoidItems: [
+        "Okaka onigiri (bonito flakes)",
+        "Anything labelled egg (tamago / 卵)",
+        "Pre-made convenience store sandwiches (mayo/egg/dairy)"
+      ]
+    },
+    hiddenIngredients: {
+      egg: [
+        "Tempura and katsu batter/coatings",
+        "Korokke (croquettes)",
+        "Tamagoyaki (rolled omelette)",
+        "Castella & dorayaki",
+        "Most pastries and breads"
+      ],
+      dashiAndFish: [
+        "Miso soup (almost always bonito/iriko dashi)",
+        "Ramen, udon, and soba broths",
+        "Furikake (rice seasoning — often contains bonito/fish)",
+        "Takoyaki and okonomiyaki sauces"
+      ]
+    },
+    reelNotes: {
+      skip: [
+        { name: "Menchirashi", reason: "Minced-meat cutlet." },
+        { name: "Kamo to Negi", reason: "Duck ramen." },
+        { name: "Kura Sushi", reason: "Mostly fish." }
+      ],
+      verifyBeforeAdding: [
+        { name: "Fukki ramen, February Cafe, Rizlabo Kitchen, Age.3, Anshib'ya & Sweet Check", note: "Nothing usable confirmed for strictly vegan dining." },
+        { name: "Hatoya matcha & Maccha House Tsukiji", note: "Couldn't verify; Tsukiji isn't on your route." }
+      ]
+    }
+  },
 
   mtFuji: {
     note: "Planned for Day 7 (Fri 26 Mar). Late March is too early for blossom at Lake Kawaguchiko (in 2026 the north shore reached full bloom on 8 April). You go for the mountain and the lake, not for sakura.",

@@ -15,6 +15,7 @@
     searchQuery: "",
     searchAllDays: false,
     veganSubTab: "card",
+    snackAreaFilter: "All",
     veganCityFilter: "All",
     veganCategoryFilter: "All",
     veganPriceFilter: "All",
@@ -356,7 +357,7 @@
         <!-- Quick Access Shortcuts -->
         <section class="quick-access-grid" aria-label="Quick access">
           <button class="quick-access-btn" data-nav="itinerary"><span>📅</span><strong>Itinerary</strong></button>
-          <button class="quick-access-btn" data-nav="vegan"><span>🌱</span><strong>Vegan Food</strong></button>
+          <button class="quick-access-btn" data-nav="vegan"><span>🌱</span><strong>Food Guide</strong></button>
           <button class="quick-access-btn" data-nav="stays"><span>🏨</span><strong>Stays &amp; Air</strong></button>
           <button class="quick-access-btn" data-action="go-budget-tracker"><span>💴</span><strong>Budget</strong></button>
           <button class="quick-access-btn" data-action="go-bookings-list"><span>🎫</span><strong>Bookings</strong></button>
@@ -866,8 +867,31 @@
   }
 
   /* ---------- Render Vegan View ---------- */
+  function foodTagBadge(tag) {
+    const map = {
+      V: { cls: "food-tag-v", label: "V · Vegan" },
+      "V?": { cls: "food-tag-v-maybe", label: "V? · Ask / label" },
+      Dairy: { cls: "food-tag-dairy", label: "Dairy · Not vegan" },
+      Unverified: { cls: "food-tag-unverified", label: "Unverified" },
+      Skip: { cls: "food-tag-skip", label: "Skip" }
+    };
+    const info = map[tag] || { cls: "food-tag-unverified", label: tag };
+    return `<span class="food-tag ${info.cls}">${esc(info.label)}</span>`;
+  }
+
   function renderVegan() {
     const sub = state.veganSubTab;
+    const fg = DATA.foodGuide;
+    const snackAreas = [
+      { id: "All", label: "All areas" },
+      { id: "asakusa", label: "Asakusa (Day 8)" },
+      { id: "osaka", label: "Osaka (Days 1–2)" },
+      { id: "kyoto", label: "Kyoto (Days 3–6)" },
+      { id: "fuji", label: "Mt. Fuji (Day 7)" }
+    ];
+    const filteredSnackAreas = fg.snacksByPlace.filter(
+      (a) => state.snackAreaFilter === "All" || a.areaId === state.snackAreaFilter
+    );
     const categories = ["All", ...Array.from(new Set(DATA.veganRestaurants.map((r) => r.category).filter(Boolean)))];
     const prices = ["All", "¥", "¥¥", "¥¥¥"];
     const filteredRestaurants = DATA.veganRestaurants.filter((r) => {
@@ -884,9 +908,9 @@
         <div class="vegan-hero-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
             <div>
-              <span class="hero-pill hero-pill-vegan" style="margin-bottom:8px;">Strictly Vegan Companion</span>
-              <h2>Dining &amp; Japanese Card</h2>
-              <p style="margin-top:4px;">Always verify broth (dashi), sauces, and cooking oil. Show the Japanese card at counters or scan konbini labels.</p>
+              <span class="hero-pill hero-pill-vegan" style="margin-bottom:8px;">Strictly Vegan Food Guide</span>
+              <h2>Food, Snacks &amp; Dining</h2>
+              <p style="margin-top:4px;">Curated vegan restaurants, street food by area, konbini &amp; hidden-ingredient rules, and your Japanese staff card.</p>
             </div>
             <button class="hero-btn-light" data-action="open-vegan-modal">
               ${ICONS.leaf} Launch Full-Screen Staff Card
@@ -894,11 +918,187 @@
           </div>
         </div>
 
-        <div class="subtabs-wrap" role="tablist">
-          <button class="subtab-btn ${sub === "card" ? "active" : ""}" role="tab" aria-selected="${sub === "card"}" data-action="set-vegan-sub" data-val="card">Phrases (9)</button>
-          <button class="subtab-btn ${sub === "labels" ? "active" : ""}" role="tab" aria-selected="${sub === "labels"}" data-action="set-vegan-sub" data-val="labels">Labels (11)</button>
-          <button class="subtab-btn ${sub === "restaurants" ? "active" : ""}" role="tab" aria-selected="${sub === "restaurants"}" data-action="set-vegan-sub" data-val="restaurants">Places (16)</button>
+        <div class="subtabs-wrap subtabs-wrap--scroll" role="tablist">
+          <button class="subtab-btn ${sub === "restaurants" ? "active" : ""}" role="tab" aria-selected="${sub === "restaurants"}" data-action="set-vegan-sub" data-val="restaurants">Places (${DATA.veganRestaurants.length})</button>
+          <button class="subtab-btn ${sub === "snacks" ? "active" : ""}" role="tab" aria-selected="${sub === "snacks"}" data-action="set-vegan-sub" data-val="snacks">Snacks</button>
+          <button class="subtab-btn ${sub === "rules" ? "active" : ""}" role="tab" aria-selected="${sub === "rules"}" data-action="set-vegan-sub" data-val="rules">Konbini &amp; Rules</button>
+          <button class="subtab-btn ${sub === "card" ? "active" : ""}" role="tab" aria-selected="${sub === "card"}" data-action="set-vegan-sub" data-val="card">Phrases (${DATA.veganCard.phrases.length})</button>
+          <button class="subtab-btn ${sub === "labels" ? "active" : ""}" role="tab" aria-selected="${sub === "labels"}" data-action="set-vegan-sub" data-val="labels">Labels (${DATA.veganCard.labelWatchlist.length})</button>
         </div>
+
+        ${
+          sub === "snacks"
+            ? `
+          <div class="section-stack" style="gap:12px;">
+            <div class="food-tag-legend">
+              ${fg.tags
+                .map(
+                  (t) => `
+                <span class="food-tag-legend-item">
+                  ${foodTagBadge(t.code)}
+                  <span>${esc(t.desc)}</span>
+                </span>
+              `
+                )
+                .join("")}
+            </div>
+
+            <div class="chip-row">
+              ${snackAreas
+                .map(
+                  (a) => `
+                <button class="filter-chip ${state.snackAreaFilter === a.id ? "active" : ""}" data-action="set-snack-area" data-val="${a.id}">
+                  ${esc(a.label)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+
+            ${filteredSnackAreas
+              .map(
+                (area) => `
+              <article class="card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <span class="section-kicker">${esc(area.city)}</span>
+                    <h3 style="margin:2px 0 0; font-size:18px;">${esc(area.title)}</h3>
+                  </div>
+                  <span class="badge ${area.areaId === "asakusa" ? "badge-vegan" : "badge-neutral"}">${esc(area.timing)}</span>
+                </div>
+                <p style="margin:0; font-size:13.5px; color:var(--ink-secondary);">${esc(area.summary)}</p>
+                <div class="snack-list">
+                  ${area.items
+                    .map(
+                      (item) => `
+                    <div class="snack-item-row">
+                      <div class="snack-item-head">
+                        <span class="snack-item-name">${esc(item.name)}</span>
+                        ${foodTagBadge(item.tag)}
+                      </div>
+                      ${item.meta ? `<div class="snack-item-meta">${esc(item.meta)}</div>` : ""}
+                      <p class="snack-item-note">${esc(item.note)}</p>
+                      ${
+                        item.mapQuery
+                          ? `<div style="display:flex; justify-content:flex-end; margin-top:2px;">
+                              <a class="map-link-btn" href="${mapUrl(item.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Open in Maps</a>
+                            </div>`
+                          : ""
+                      }
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </article>
+            `
+              )
+              .join("")}
+          </div>
+        `
+            : ""
+        }
+
+        ${
+          sub === "rules"
+            ? `
+          <div class="section-stack" style="gap:12px;">
+            <article class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <span class="section-kicker">Convenience Stores · 7-Eleven, Lawson, FamilyMart</span>
+                  <h3 style="margin:2px 0 0; font-size:18px;">Konbini Anywhere</h3>
+                </div>
+                <span class="badge badge-vegan">Open 24h</span>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="snack-item-row">
+                  <div class="snack-item-head">
+                    <span class="snack-item-name">Safe / Likely OK</span>
+                    ${foodTagBadge("V")}
+                  </div>
+                  <ul class="food-rule-list">
+                    ${fg.konbiniGuide.safeItems.map((s) => `<li>${esc(s)}</li>`).join("")}
+                  </ul>
+                </div>
+                <div class="snack-item-row">
+                  <div class="snack-item-head">
+                    <span class="snack-item-name">Avoid</span>
+                    ${foodTagBadge("Skip")}
+                  </div>
+                  <ul class="food-rule-list">
+                    ${fg.konbiniGuide.avoidItems.map((s) => `<li>${esc(s)}</li>`).join("")}
+                  </ul>
+                </div>
+              </div>
+              <div class="stop-vegan-note is-warn" style="align-self:flex-start;">
+                ${ICONS.leaf} <strong>Allergen box check:</strong> ${esc(fg.konbiniGuide.allergenCheck)}
+              </div>
+            </article>
+
+            <div class="grid-2">
+              <article class="card" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <h3 style="margin:0; font-size:17px;">Hidden Egg (卵)</h3>
+                  ${foodTagBadge("Skip")}
+                </div>
+                <ul class="food-rule-list">
+                  ${fg.hiddenIngredients.egg.map((e) => `<li>${esc(e)}</li>`).join("")}
+                </ul>
+              </article>
+              <article class="card" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <h3 style="margin:0; font-size:17px;">Hidden Dashi &amp; Fish (だし)</h3>
+                  ${foodTagBadge("Skip")}
+                </div>
+                <ul class="food-rule-list">
+                  ${fg.hiddenIngredients.dashiAndFish.map((d) => `<li>${esc(d)}</li>`).join("")}
+                </ul>
+              </article>
+            </div>
+
+            <div class="grid-2">
+              <article class="card" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <h3 style="margin:0; font-size:17px;">Skip (from Reel)</h3>
+                  ${foodTagBadge("Skip")}
+                </div>
+                <div class="snack-list">
+                  ${fg.reelNotes.skip
+                    .map(
+                      (s) => `
+                    <div class="snack-item-row">
+                      <span class="snack-item-name">${esc(s.name)}</span>
+                      <p class="snack-item-note">${esc(s.reason)}</p>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </article>
+              <article class="card" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <h3 style="margin:0; font-size:17px;">Verify Before Adding</h3>
+                  ${foodTagBadge("Unverified")}
+                </div>
+                <div class="snack-list">
+                  ${fg.reelNotes.verifyBeforeAdding
+                    .map(
+                      (v) => `
+                    <div class="snack-item-row">
+                      <span class="snack-item-name">${esc(v.name)}</span>
+                      <p class="snack-item-note">${esc(v.note)}</p>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </article>
+            </div>
+          </div>
+        `
+            : ""
+        }
 
         ${
           sub === "card"
@@ -2655,6 +2855,12 @@
         state.veganSubTab = val;
         saveState();
         render({ animate: changed });
+        break;
+      }
+      case "set-snack-area": {
+        state.snackAreaFilter = val;
+        saveState();
+        render();
         break;
       }
       case "set-vegan-city": {

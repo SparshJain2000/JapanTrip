@@ -2958,3 +2958,120 @@ a {
 .next-stop-spotlight {
   border-left: 4px solid var(--accent);
 }
+
+/* Food Guide: Scrollable 5-tab bar, semantic tags & snack rows */
+.subtabs-wrap--scroll .subtab-btn {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+}
+
+.food-tag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.food-tag-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.food-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.food-tag-v {
+  background: var(--vegan-soft);
+  color: var(--vegan);
+  border: 1px solid var(--vegan-border);
+}
+
+.food-tag-v-maybe {
+  background: var(--caution-soft);
+  color: var(--caution);
+  border: 1px solid var(--caution-border);
+}
+
+.food-tag-dairy {
+  background: var(--type-transport-bg);
+  color: var(--type-transport);
+  border: 1px solid var(--type-transport-border);
+}
+
+.food-tag-unverified {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+}
+
+.food-tag-skip {
+  background: var(--type-food-bg);
+  color: var(--type-food);
+  border: 1px solid var(--sakura-border);
+}
+
+.snack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.snack-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.snack-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.snack-item-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.snack-item-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.snack-item-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.food-rule-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
