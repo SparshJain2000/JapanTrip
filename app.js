@@ -135,13 +135,13 @@
     const now = new Date();
     const todayIso = now.toISOString().slice(0, 10);
     const start = new Date("2027-03-20T00:00:00+09:00");
-    const end = new Date("2027-03-29T23:59:59+09:00");
+    const end = new Date("2027-03-30T23:59:59+09:00");
     if (now < start) {
       const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
       return { status: "before", label: `${diffDays} days to Japan`, dayNum: 1 };
     }
     if (now <= end) {
-      const dayIdx = Math.min(10, Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1));
+      const dayIdx = Math.min(11, Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1));
       return { status: "during", label: `In Japan · Day ${dayIdx} (${todayIso})`, dayNum: dayIdx };
     }
     return { status: "after", label: "Trip completed · Mar 2027", dayNum: 1 };
@@ -321,9 +321,9 @@
             <path d="M100 30C112 58 140 68 165 65C142 86 142 114 165 135C140 132 112 142 100 170C88 142 60 132 35 135C58 114 58 86 35 65C60 68 88 58 100 30Z" fill="white"/>
           </svg>
           <div class="hero-top-row">
-            <span class="hero-pill">20–29 March 2027 · 10 Days</span>
+            <span class="hero-pill">20–30 March 2027 · 11 Days</span>
             <span class="hero-pill">${esc(countdown.label)}</span>
-            <span class="hero-pill">2 Travellers · 9 Nights</span>
+            <span class="hero-pill">2 Travellers · 10 Nights</span>
             <span class="hero-pill hero-pill-vegan">${ICONS.leaf} Strictly Vegan</span>
           </div>
           <h1 class="hero-title">Japan 2027 · Osaka, Kyoto &amp; Tokyo</h1>
@@ -336,7 +336,7 @@
             <span class="ribbon-arrow">→</span>
             <span class="ribbon-stop"><strong>Kyoto</strong> (3n)</span>
             <span class="ribbon-arrow">→</span>
-            <span class="ribbon-stop"><strong>Tokyo</strong> (4n)</span>
+            <span class="ribbon-stop"><strong>Tokyo</strong> (5n)</span>
             <span class="ribbon-arrow">→</span>
             <span class="ribbon-stop">NRT → DEL</span>
           </div>
@@ -458,7 +458,7 @@
         <!-- Three Cities Grid -->
         <section>
           <div class="section-header" style="margin-bottom:12px;">
-            <span class="section-kicker">The 9-Night Arc</span>
+            <span class="section-kicker">The 10-Night Arc</span>
             <h2 class="section-title">Basecamps &amp; Jump-In</h2>
           </div>
           <div class="grid-3">
@@ -790,7 +790,7 @@
         `
             : `
           <section class="day-hero-card">
-            <span class="section-kicker">All 10 Days Search</span>
+            <span class="section-kicker">All 11 Days Search</span>
             <h1 class="day-hero-title">Results for “${esc(state.searchQuery)}”</h1>
             <p class="section-desc" style="margin-top:4px;">Showing ${visibleEntries.length} matching stops across the full trip.</p>
           </section>
@@ -805,7 +805,7 @@
               <input id="itinerary-search" class="search-input" type="search" placeholder="Search stops or food..." value="${esc(state.searchQuery)}" aria-label="Search itinerary" />
               ${state.searchQuery ? `<button class="search-clear-btn" data-action="clear-search" aria-label="Clear search">✕</button>` : ""}
             </div>
-            <button class="filter-chip ${state.searchAllDays ? "active" : ""}" data-action="toggle-search-all" title="Search across all 10 days">
+            <button class="filter-chip ${state.searchAllDays ? "active" : ""}" data-action="toggle-search-all" title="Search across all 11 days">
               All days
             </button>
           </div>
@@ -1611,7 +1611,7 @@
 
   function bookingToBudgetCat(category) {
     if (category === "Flights") return "Flights (provisional)";
-    if (category === "Hotels") return "Hotels & Tax (9 nights)";
+    if (category === "Hotels") return "Hotels & Tax (10 nights)";
     if (category === "Insurance" || category === "Visa" || category === "Connectivity") return "Visa, Insurance & eSIM";
     if (category === "Premium dining") return "Premium Dining (Shigetsu, Uzu, Fucha Bon)";
     if (category === "Attractions") return "Attractions & teamLab";
