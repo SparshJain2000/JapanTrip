@@ -16,47 +16,47 @@ window.JAPAN_GUIDE_DATA = {
         name: "Osaka",
         nights: 2,
         dates: "Sat 20 – Mon 22 Mar",
-        baseArea: "Namba / Shinsaibashi",
+        baseArea: "Nipponbashi (HOTEL ASIATO)",
         days: [1, 2],
         highlights: "KIX arrival, Dotonbori neon, Osaka Castle cherry trees, Shitennoji, Shinsekai & Shinsaibashi.",
-        hotelRateNote: "~¥11,000/night + ~¥2,000 tax total"
+        hotelRateNote: "Booked: ₹14,163.42 exact (2 nights · Trip.com)"
       },
       {
         id: "kyoto",
         name: "Kyoto",
         nights: 3,
         dates: "Mon 22 – Thu 25 Mar",
-        baseArea: "Shijo-Kawaramachi / Shijo-Karasuma",
+        baseArea: "Gojo / Kawaramachi-dori (HOTEL TAVINOS Kyoto)",
         days: [3, 4, 5, 6],
         highlights: "Early Fushimi Inari, Gion, 06:15 Kiyomizu-dera, Philosopher's Path, Arashiyama bamboo grove & Kinkaku-ji.",
-        hotelRateNote: "~¥16,000/night + ~¥2,000 tax total"
+        hotelRateNote: "Booked: ~₹25,000 approx (3 nights)"
       },
       {
         id: "tokyo",
         name: "Tokyo",
         nights: 5,
         dates: "Thu 25 – Tue 30 Mar",
-        baseArea: "Ueno (near Ueno Park)",
+        baseArea: "Ueno (APA Hotel Ueno Ekimae)",
         days: [6, 7, 8, 9, 10, 11],
         highlights: "Mt. Fuji day trip, Asakusa & Senso-ji, Kappabashi, Meiji Jingu, Shinjuku Gyoen, Meguro River, teamLab Borderless & Kamakura / Tokyo blossoms.",
-        hotelRateNote: "~¥16,000/night + ~¥3,500 tax total"
+        hotelRateNote: "Booked: ~₹65,000 approx (5 nights)"
       }
     ]
   },
 
   budgetSnapshot: {
-    plannedTotalInr: 439996,
-    perPersonInr: 219998,
-    plannedTotalJpyEq: 733326,
+    plannedTotalInr: 449659,
+    perPersonInr: 224830,
+    plannedTotalJpyEq: 749432,
     optionalExtraShoppingJpy: 30000,
     notes: [
-      "Planned total about ₹4,39,996 for two: ¥4,34,826 of yen items at ₹0.60/¥1 plus ₹1,79,100 of rupee items.",
-      "Rupee items: Flights ₹1,70,000 (provisional allowance), Visa ₹2,600, Insurance ₹4,000, eSIM ₹2,500.",
-      "Accommodation plan (¥1,57,500 total): Osaka 2 nights ¥22,000 + ¥2,000 tax; Kyoto 3 nights ¥48,000 + ¥2,000 tax; Tokyo 5 nights ¥80,000 + ¥3,500 tax."
+      "Planned total about ₹4,49,659 for two: ¥2,77,326 of yen items at ₹0.60/¥1 (₹1,66,396) plus ₹2,83,263.42 of rupee items.",
+      "Rupee items: Flights ₹1,70,000 (provisional allowance), Hotels ₹1,04,163.42, Visa ₹2,600, Insurance ₹4,000, eSIM ₹2,500.",
+      "Booked hotels (₹1,04,163.42 total): Osaka HOTEL ASIATO ₹14,163.42 (exact); Kyoto HOTEL TAVINOS ~₹25,000 (approx); Tokyo APA Hotel Ueno Ekimae ~₹65,000 (approx)."
     ],
     categories: [
       { name: "Flights (provisional)", currency: "INR", amount: 170000 },
-      { name: "Hotels & Tax (10 nights)", currency: "JPY", amount: 157500 },
+      { name: "Hotels & Tax (10 nights)", currency: "INR", amount: 104163.42 },
       { name: "Food (everyday meals)", currency: "JPY", amount: 72000 },
       { name: "Contingency & Buffer", currency: "JPY", amount: 51466 },
       { name: "Intercity & Local Transport", currency: "JPY", amount: 65660 },
@@ -200,35 +200,38 @@ window.JAPAN_GUIDE_DATA = {
     {
       city: "Osaka",
       nights: "2 nights · Sat 20 – Mon 22 Mar",
-      area: "Namba (Nankai Namba Station) or Shinsaibashi",
+      area: "Nipponbashi (HOTEL ASIATO · near Namba/Nippombashi)",
+      bookedInr: 14163.42,
       budgetJpy: 24000,
-      budgetDetail: "~¥11,000/night + ~¥2,000 accommodation tax",
-      whyFits: "Direct Nankai Airport Express from KIX; Dotonbori, Shinsaibashi arcade, Don Quijote, Hozenji lane and Namba Yasaka Shrine are all on foot, and Paprika Shokudo and Playpen Friends are close.",
+      budgetDetail: "Exact booked total (Trip.com) · Free cancel before 12:00, 16 Mar 2027",
+      whyFits: "Booked at HOTEL ASIATO, 2 Chome-10-2 Nipponbashi. Convenient for Namba, Dotonbori and planned food/shopping stops, with direct Nankai Airport Express from KIX.",
       closeTo: "Subway lines for Osaka Castle (Day 2) and Tennoji / Shinsekai.",
-      avoid: "Skip Shin-Osaka or Umeda: you would add a train to every evening. Hotels right on Dotonbori can be noisy.",
-      mapQuery: "Nankai Namba Station Osaka"
+      avoid: "Confirm exact station exit and walking route from Nankai Namba. Hotels right on Dotonbori can be noisy.",
+      mapQuery: "HOTEL ASIATO 2-10-2 Nipponbashi Osaka"
     },
     {
       city: "Kyoto",
       nights: "3 nights · Mon 22 – Thu 25 Mar",
-      area: "Shijo-Kawaramachi or Shijo-Karasuma (central downtown)",
+      area: "Gojo / Kawaramachi-dori (HOTEL TAVINOS Kyoto)",
+      bookedInr: 25000,
       budgetJpy: 50000,
-      budgetDetail: "~¥16,000/night + ~¥2,000 accommodation tax (book first — sells out in blossom season!)",
-      whyFits: "Nishiki Market, Teramachi arcade, Aritsugu and Ippodo (Day 6 shopping), Mumokuteki, Gyoza ChaoChao and Pontocho are walkable; Gion and Shirakawa canal are a 10–15 min walk; subway to Kyoto Station for Shinkansen and JR trips.",
+      budgetDetail: "Approximate booked total (~₹25,000) · Confirm final receipt & cancellation terms",
+      whyFits: "Booked at HOTEL TAVINOS Kyoto, No. 612 Azuchi-cho, Kawaramachi-dori, Gojo. South of the Shijo-Kawaramachi core; convenient for Nishiki, Gion, and Higashiyama.",
       closeTo: "Hankyu Kawaramachi and Keihan Gion-Shijo stations for Fushimi Inari and Higashiyama temples.",
-      avoid: "Kyoto Station area is easier for the Shinkansen but 15+ minutes from night-time Gion and Nishiki stops. Choose it only if you want fewest steps with luggage.",
-      mapQuery: "Shijo Kawaramachi Kyoto"
+      avoid: "Check exact walking/transit times for each planned stop and confirm early bag drop for Mon 22 Mar.",
+      mapQuery: "HOTEL TAVINOS Kyoto Gojo"
     },
     {
-      city: "Tokyo (Recommended)",
+      city: "Tokyo (Booked)",
       nights: "5 nights · Thu 25 – Tue 30 Mar",
-      area: "Ueno (JR / Keisei Ueno Station), near Ueno Park",
+      area: "Ueno / Higashiueno (APA Hotel Ueno Ekimae)",
+      bookedInr: 65000,
       budgetJpy: 83500,
-      budgetDetail: "~¥16,000/night + ~¥3,500 accommodation tax",
-      whyFits: "Keisei Skyliner to Narita leaves from Keisei Ueno (~53 min); Ameyoko and Ueno Park are next door; Ginza line goes to Asakusa in minutes (Day 8); JR Yamanote reaches Shinjuku (~25 min) for Fuji bus (Day 7) & Shibuya; Hibiya line runs straight to Nakameguro & Kamiyacho (teamLab).",
+      budgetDetail: "Approximate booked total (~₹65,000) · Confirm final receipt & cancellation terms",
+      whyFits: "Booked at APA Hotel Ueno Ekimae, 2-18-7 Higashiueno. Convenient Ueno base near Keisei Skyliner to Narita (~53 min), Ueno Park, Ameyoko, and Ginza/Yamanote/Hibiya lines.",
       closeTo: "Tokyo Station (Shinkansen arrival) is one short JR ride away.",
-      avoid: "If you fly from Haneda instead of Narita, Shinagawa or Hamamatsucho can be easier. Confirm early check-out (~05:45 on 30 Mar) and Kyoto Takkyubin bag acceptance.",
-      mapQuery: "Keisei Ueno Station Tokyo"
+      avoid: "Confirm exact walk to Keisei Ueno for the Narita departure, early check-out (~05:45 on 30 Mar), and Kyoto Takkyubin bag acceptance.",
+      mapQuery: "APA Hotel Ueno Ekimae Tokyo"
     },
     {
       city: "Tokyo (Alternative)",
@@ -274,13 +277,13 @@ window.JAPAN_GUIDE_DATA = {
           time: "12:30",
           type: "Stay",
           priority: "Essential",
-          stop: "Hotel in Namba (drop bags)",
+          stop: "HOTEL ASIATO, Nipponbashi (drop bags)",
           whatToDo: "Leave bags at the hotel; check in after 15:00. Allow about 2.5 hours from landing (immigration, ICOCA, about 45 min on the Nankai train, then the walk); if queues are slow, expect 13:00.",
           gettingThere: "From Nankai Namba Station walk 5–10 min to the hotel (confirm the exit with the hotel).",
           cost: "",
           veganNote: "",
           goshuin: "",
-          mapQuery: "Nankai Namba Station Osaka"
+          mapQuery: "HOTEL ASIATO 2-10-2 Nipponbashi Osaka"
         },
         {
           id: "d1-3",
@@ -327,13 +330,13 @@ window.JAPAN_GUIDE_DATA = {
           time: "16:15",
           type: "Stay",
           priority: "Essential",
-          stop: "Hotel check-in and rest (~1.5 hours)",
+          stop: "HOTEL ASIATO check-in and rest (~1.5 hours)",
           whatToDo: "Shower and rest after the overnight flights before the evening.",
           gettingThere: "From Hozenji: walk ~10 min back to the hotel.",
           cost: "",
           veganNote: "",
           goshuin: "",
-          mapQuery: "Namba Osaka"
+          mapQuery: "HOTEL ASIATO 2-10-2 Nipponbashi Osaka"
         },
         {
           id: "d1-7",
@@ -555,13 +558,13 @@ window.JAPAN_GUIDE_DATA = {
           time: "11:00",
           type: "Stay",
           priority: "Essential",
-          stop: "Hotel: bag drop and rest (~1 hour)",
+          stop: "HOTEL TAVINOS Kyoto: bag drop and rest (~1 hour)",
           whatToDo: "Confirm early bag drop in advance. Collect bags if you used a locker, then rest.",
-          gettingThere: "From Fushimi Inari: JR Nara Line to Kyoto Station (5 min), then Karasuma Subway to Shijo (5 min).",
+          gettingThere: "From Fushimi Inari: JR Nara Line to Kyoto Station (5 min), then Karasuma Subway to Gojo (1 stop) / Shijo.",
           cost: "",
           veganNote: "",
           goshuin: "",
-          mapQuery: "Shijo Station Kyoto"
+          mapQuery: "HOTEL TAVINOS Kyoto Gojo"
         },
         {
           id: "d3-4",
@@ -1084,13 +1087,13 @@ window.JAPAN_GUIDE_DATA = {
           time: "18:30",
           type: "Stay",
           priority: "Essential",
-          stop: "Hotel in Ueno",
+          stop: "APA Hotel Ueno Ekimae, Tokyo",
           whatToDo: "Check in; bags arrive by Takkyubin on Thu 25 or Fri 26.",
-          gettingThere: "From Tokyo: JR Yamanote or Keihin-Tohoku Line to Ueno (~8 min, ¥170).",
+          gettingThere: "From Tokyo: JR Yamanote or Keihin-Tohoku Line to Ueno (~8 min, ¥170), then walk to 2-18-7 Higashiueno.",
           cost: "",
           veganNote: "",
           goshuin: "",
-          mapQuery: "JR Ueno Station Tokyo"
+          mapQuery: "APA Hotel Ueno Ekimae Tokyo"
         },
         {
           id: "d6-10",
@@ -2170,46 +2173,62 @@ window.JAPAN_GUIDE_DATA = {
       id: "b2",
       num: 2,
       category: "Hotels",
-      item: "Osaka hotel, Namba",
-      details: "2 nights near Namba station (see Hotel Areas).",
+      item: "HOTEL ASIATO, Nipponbashi, Osaka",
+      details: "Confirmed: Standard Semi-Double Room - Non-Smoking; 1 small double bed; 10 m²; 2 adults; no meals. Address: 2 Chome-10-2 Nipponbashi, Chuo Ward, Osaka, Osaka 542-0073, Japan. Check-in 20 Mar 2027, 15:00–03:00; check-out 22 Mar, before 11:00. Free cancellation before 12:00 on 16 Mar 2027 (hotel local time).",
       forDates: "20–22 Mar",
       bookBy: "2026-12-18",
-      whereToBook: "Booking.com / Agoda / direct",
+      whereToBook: "Trip.com",
       link: "https://www.booking.com/",
-      currency: "JPY",
-      estAmount: 24000,
-      defaultStatus: "To book",
-      notes: "Estimate; no rates compared yet. 2 nights at about ¥11,000 a room plus about ¥2,000 accommodation tax. Choose free cancellation. Prioritise free cancellation, ideally until after the visa decision, and record the cancellation deadline here: ____."
+      currency: "INR",
+      estAmount: 14163.42,
+      defaultStatus: "Booked",
+      defaultActual: { amount: 14163.42, currency: "INR" },
+      defaultMeta: {
+        status: "Booked",
+        cancelBy: "2027-03-16",
+        notes: "HOTEL ASIATO · 2-10-2 Nipponbashi, Chuo Ward, Osaka (Trip.com)"
+      },
+      notes: "Booking confirmed. Exact amount paid: ₹14,163.42. Cancellation deadline: 16 Mar 2027, 12:00 Osaka time. Add your Trip.com confirmation/ref # in the edit section below."
     },
     {
       id: "b3",
       num: 3,
       category: "Hotels",
-      item: "Kyoto hotel, Shijo-Kawaramachi or Shijo-Karasuma",
-      details: "3 nights, central downtown (see Hotel Areas). Book Kyoto first: fewer rooms than Tokyo, sells out in blossom season.",
+      item: "HOTEL TAVINOS Kyoto, Gojo",
+      details: "Confirmed booking: 2 adults; 3 nights. Address: No. 612, Azuchi-cho, Kawaramachi-dori, Gojo, Shimogyo-ku, Kyoto 600-8040, Japan. Check-in 22 Mar 2027, 15:00; check-out 25 Mar, 11:00. Approximate amount supplied: ₹25,000; verify final receipt and cancellation terms.",
       forDates: "22–25 Mar",
       bookBy: "2026-12-18",
-      whereToBook: "Booking.com / Agoda / direct",
+      whereToBook: "Booking confirmation",
       link: "https://www.booking.com/",
-      currency: "JPY",
-      estAmount: 50000,
-      defaultStatus: "To book",
-      notes: "Estimate; no rates compared yet. 3 nights at about ¥16,000 a room plus about ¥2,000 accommodation tax. Choose free cancellation until the first bloom forecast. Prioritise free cancellation, ideally until after the visa decision, and record the cancellation deadline here: ____. Book this hotel first because of potential cherry blossom demand."
+      currency: "INR",
+      estAmount: 25000,
+      defaultStatus: "Booked",
+      defaultActual: { amount: 25000, currency: "INR" },
+      defaultMeta: {
+        status: "Booked",
+        notes: "HOTEL TAVINOS Kyoto · 612 Azuchi-cho, Kawaramachi-dori, Gojo"
+      },
+      notes: "Approximate amount (~₹25,000), not an exact receipt amount. Add your confirmation/ref #, cancellation deadline, and exact total from confirmation."
     },
     {
       id: "b4",
       num: 4,
       category: "Hotels",
-      item: "Tokyo hotel, Ueno",
-      details: "5 nights near Ueno Station (see Hotel Areas). Tell them you check out about 05:45 on Tue 30 Mar for the airport (early key drop) and ask them to accept the Kyoto Takkyubin.",
+      item: "APA Hotel Ueno Ekimae, Tokyo",
+      details: "Confirmed booking: 2 adults; 5 nights. Address: 2-18-7 Higashiueno, Taito-ku, Tokyo 110-0015, Japan. Check-in 25 Mar 2027, 15:00; check-out 30 Mar, 10:00. Approximate amount supplied: ₹65,000; verify final receipt and cancellation terms.",
       forDates: "25–30 Mar",
       bookBy: "2026-12-18",
-      whereToBook: "Booking.com / Agoda / direct",
+      whereToBook: "Booking confirmation",
       link: "https://www.booking.com/",
-      currency: "JPY",
-      estAmount: 83500,
-      defaultStatus: "To book",
-      notes: "Estimate; no rates compared yet. 5 nights at about ¥16,000 a room plus about ¥3,500 accommodation tax (scaled from the 4-night figure). Tokyo has more rooms; book after Kyoto. Prioritise free cancellation, ideally until after the visa decision, and record the cancellation deadline here: ____. Verify before booking that the hotel allows an early check-out around 05:45 on 30 Mar and accepts luggage forwarded from Kyoto."
+      currency: "INR",
+      estAmount: 65000,
+      defaultStatus: "Booked",
+      defaultActual: { amount: 65000, currency: "INR" },
+      defaultMeta: {
+        status: "Booked",
+        notes: "APA Hotel Ueno Ekimae · 2-18-7 Higashiueno, Taito-ku, Tokyo"
+      },
+      notes: "Approximate amount (~₹65,000), not an exact receipt amount. Add your confirmation/ref #, cancellation deadline, and confirm early check-out (~05:45 on 30 Mar) & Kyoto Takkyubin receipt."
     },
     {
       id: "b5",

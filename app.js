@@ -58,12 +58,33 @@
   };
 
   function loadState() {
+    let loaded;
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return Object.assign({}, defaultState, saved);
+      loaded = Object.assign({}, defaultState, saved);
     } catch {
-      return Object.assign({}, defaultState);
+      loaded = Object.assign({}, defaultState);
     }
+    loaded.bookedItems = isPlainObject(loaded.bookedItems) ? loaded.bookedItems : {};
+    loaded.bookingMeta = isPlainObject(loaded.bookingMeta) ? loaded.bookingMeta : {};
+    loaded.bookingActuals = isPlainObject(loaded.bookingActuals) ? loaded.bookingActuals : {};
+    (DATA.bookings || []).forEach((b) => {
+      if (b.defaultStatus === "Booked") {
+        const meta = loaded.bookingMeta[b.id] || {};
+        const userSetNotBooked =
+          meta.status === "Not started" || meta.status === "Pending" || meta.status === "Cancelled";
+        if (!userSetNotBooked && loaded.bookedItems[b.id] === undefined) {
+          loaded.bookedItems[b.id] = true;
+        }
+        if (b.defaultActual && !loaded.bookingActuals[b.id]) {
+          loaded.bookingActuals[b.id] = Object.assign({}, b.defaultActual);
+        }
+        if (b.defaultMeta) {
+          loaded.bookingMeta[b.id] = Object.assign({}, b.defaultMeta, meta);
+        }
+      }
+    });
+    return loaded;
   }
 
   let state = loadState();
@@ -74,6 +95,119 @@
     } catch {
       // ignore storage errors in private mode
     }
+  }
+
+  function isPlainObject(val) {
+    return !!val && typeof val === "object" && !Array.isArray(val);
+  }
+
+  function buildBackupPayload() {
+    const bookingsSnapshot = (DATA.bookings || []).map((b) => {
+      const meta = (state.bookingMeta && state.bookingMeta[b.id]) || {};
+      const isBooked = !!state.bookedItems[b.id];
+      const status = meta.status || (isBooked ? "Booked" : b.defaultStatus === "Optional" ? "Optional" : "Pending");
+      const actual = state.bookingActuals && state.bookingActuals[b.id] ? state.bookingActuals[b.id] : null;
+      return {
+        id: b.id,
+        num: b.num,
+        category: b.category,
+        item: b.item,
+        forDates: b.forDates,
+        bookBy: b.bookBy,
+        booked: isBooked,
+        status,
+        ref: meta.ref || "",
+        cancelBy: meta.cancelBy || "",
+        notes: meta.notes || "",
+        actual
+      };
+    });
+
+    return {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      exchangeRate: state.exchangeRate,
+      theme: state.theme,
+      budgetShowPerPerson: state.budgetShowPerPerson,
+      bookedItems: state.bookedItems || {},
+      bookingMeta: state.bookingMeta || {},
+      bookingActuals: state.bookingActuals || {},
+      customExpenses: state.customExpenses || [],
+      bookingsSnapshot,
+      prepDone: state.prepDone || {},
+      customPrepTasks: state.customPrepTasks || [],
+      packingDone: state.packingDone || {},
+      customPackingItems: state.customPackingItems || [],
+      doneStops: state.doneStops || {},
+      goshuinStamps: state.goshuinStamps || {},
+      boughtShopping: state.boughtShopping || {},
+      favouriteRestaurants: state.favouriteRestaurants || {}
+    };
+  }
+
+  function restoreBackupPayload(parsed) {
+    if (!isPlainObject(parsed)) {
+      throw new Error("Invalid backup payload");
+    }
+
+    if (typeof parsed.exchangeRate === "number" && Number.isFinite(parsed.exchangeRate) && parsed.exchangeRate > 0 && parsed.exchangeRate <= 10) {
+      state.exchangeRate = parsed.exchangeRate;
+    }
+    if (parsed.theme === "light" || parsed.theme === "dark") {
+      state.theme = parsed.theme;
+      applyTheme();
+    }
+    if (typeof parsed.budgetShowPerPerson === "boolean") {
+      state.budgetShowPerPerson = parsed.budgetShowPerPerson;
+    }
+
+    const objectFields = [
+      "bookedItems",
+      "bookingMeta",
+      "bookingActuals",
+      "prepDone",
+      "packingDone",
+      "doneStops",
+      "goshuinStamps",
+      "boughtShopping",
+      "favouriteRestaurants"
+    ];
+    objectFields.forEach((key) => {
+      if (isPlainObject(parsed[key])) {
+        state[key] = Object.assign({}, parsed[key]);
+      }
+    });
+
+    const arrayFields = ["customExpenses", "customPrepTasks", "customPackingItems"];
+    arrayFields.forEach((key) => {
+      if (Array.isArray(parsed[key])) {
+        state[key] = parsed[key].slice();
+      }
+    });
+
+    if (!isPlainObject(parsed.bookingMeta) && Array.isArray(parsed.bookingsSnapshot)) {
+      const rebuiltMeta = {};
+      const rebuiltBooked = isPlainObject(parsed.bookedItems) ? Object.assign({}, parsed.bookedItems) : {};
+      const rebuiltActuals = isPlainObject(parsed.bookingActuals) ? Object.assign({}, parsed.bookingActuals) : {};
+      parsed.bookingsSnapshot.forEach((snap) => {
+        if (!isPlainObject(snap) || !snap.id) return;
+        const entry = {};
+        if (snap.status) entry.status = snap.status;
+        if (snap.ref) entry.ref = snap.ref;
+        if (snap.cancelBy) entry.cancelBy = snap.cancelBy;
+        if (snap.notes) entry.notes = snap.notes;
+        if (Object.keys(entry).length > 0) rebuiltMeta[snap.id] = entry;
+        if (snap.booked) rebuiltBooked[snap.id] = true;
+        if (isPlainObject(snap.actual)) rebuiltActuals[snap.id] = snap.actual;
+      });
+      state.bookingMeta = rebuiltMeta;
+      state.bookedItems = rebuiltBooked;
+      state.bookingActuals = rebuiltActuals;
+    }
+
+    saveState();
+    render();
+    showToast("Restored backup from JSON");
   }
 
   /* ---------- Utilities ---------- */
@@ -1311,7 +1445,7 @@
                   <div>
                     <span class="badge badge-stay">${esc(h.nights)}</span>
                     <h2 style="margin:6px 0 2px; font-family:var(--font-display); font-size:21px;">${esc(h.city)}: ${esc(h.area)}</h2>
-                    <div style="font-size:13px; font-weight:700; color:var(--accent);">${formatJpy(h.budgetJpy)} (~${formatInr(jpyToInr(h.budgetJpy))}) · <span style="color:var(--ink-muted); font-weight:500;">${esc(h.budgetDetail)}</span></div>
+                    <div style="font-size:13px; font-weight:700; color:var(--accent);">${h.bookedInr ? `Booked: ${formatInr(h.bookedInr)} (~${formatJpy(Math.round(h.bookedInr / (state.exchangeRate || 0.6)))})` : `${formatJpy(h.budgetJpy)} (~${formatInr(jpyToInr(h.budgetJpy))})`} · <span style="color:var(--ink-muted); font-weight:500;">${esc(h.budgetDetail)}</span></div>
                   </div>
                   <a class="map-link-btn" href="${mapUrl(h.mapQuery)}" target="_blank" rel="noopener noreferrer">${ICONS.mapPin} Area Map</a>
                 </div>
@@ -1751,10 +1885,10 @@
             </div>
             <div class="budget-utils-actions">
               <button class="budget-mini-btn" data-action="export-budget-csv" title="Export expenses to CSV">Export CSV</button>
-              <button class="budget-mini-btn" data-action="export-budget-json" title="Download budget backup">Export JSON</button>
-              <label class="budget-mini-btn" style="display:inline-flex; align-items:center; cursor:pointer;" title="Restore budget backup">
+              <button class="budget-mini-btn" data-action="export-budget-json" title="Download full trip &amp; bookings backup">Export JSON</button>
+              <label class="budget-mini-btn" style="display:inline-flex; align-items:center; cursor:pointer;" title="Restore trip &amp; bookings backup">
                 Import JSON
-                <input id="import-budget-file" type="file" accept=".json,application/json" style="display:none;" />
+                <input id="import-budget-file" data-action="import-budget-file" type="file" accept=".json,application/json" style="display:none;" />
               </label>
             </div>
           </div>
@@ -2121,10 +2255,17 @@
             <div style="font-weight:700; font-size:17px;">${formatInr(coreTotalInr)} <span style="color:var(--ink-muted); font-weight:600; font-size:14px;">(~${formatJpy(coreTotalJpy)})</span></div>
             <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:2px;">Booked so far: <strong>${formatInr(bookedInr)}</strong> · Remaining: <strong>${formatInr(Math.max(0, coreTotalInr - bookedInr))}</strong></div>
           </div>
-          <div class="progress-stats">
+          <div class="progress-stats" style="gap:10px; align-items:center;">
             <div class="stat-item" style="text-align:right;">
               <span class="stat-val">${bookedCoreCount}/${coreItems.length}</span>
               <span class="stat-lbl">Core booked</span>
+            </div>
+            <div class="budget-utils-actions">
+              <button class="budget-mini-btn" data-action="export-budget-json" title="Download full trip &amp; bookings backup">Export JSON</button>
+              <label class="budget-mini-btn" style="display:inline-flex; align-items:center; cursor:pointer;" title="Restore trip &amp; bookings backup">
+                Import JSON
+                <input data-action="import-budget-file" type="file" accept=".json,application/json" style="display:none;" />
+              </label>
             </div>
           </div>
         </div>
@@ -2219,9 +2360,14 @@
                         ? `<div class="booking-notes ${hasConflict ? "is-conflict" : ""}">${esc(b.notes)}</div>`
                         : ""
                     }
+                    ${
+                      meta.notes
+                        ? `<div class="booking-notes"><strong>Saved note:</strong> ${esc(meta.notes)}</div>`
+                        : ""
+                    }
 
                     <details class="booking-edit-details">
-                      <summary>Edit status, ref # &amp; cancellation deadline</summary>
+                      <summary>Edit status, ref #, deadline &amp; notes</summary>
                       <div class="booking-edit-grid">
                         <label>
                           <span>Status</span>
@@ -2238,6 +2384,10 @@
                         <label>
                           <span>Cancellation deadline</span>
                           <input type="date" value="${esc(meta.cancelBy || "")}" data-action="update-booking-meta" data-id="${esc(b.id)}" data-field="cancelBy" />
+                        </label>
+                        <label>
+                          <span>Notes / Hotel name</span>
+                          <input type="text" placeholder="e.g. Hotel name, check-in info" value="${esc(meta.notes || "")}" data-action="update-booking-meta" data-id="${esc(b.id)}" data-field="notes" />
                         </label>
                       </div>
                     </details>
@@ -2902,8 +3052,18 @@
         break;
       }
       case "toggle-booking": {
-        if (state.bookedItems[id]) delete state.bookedItems[id];
-        else state.bookedItems[id] = true;
+        state.bookingMeta = state.bookingMeta || {};
+        if (state.bookedItems[id]) {
+          delete state.bookedItems[id];
+          if (state.bookingMeta[id] && (state.bookingMeta[id].status === "Booked" || state.bookingMeta[id].status === "Paid")) {
+            delete state.bookingMeta[id].status;
+          }
+        } else {
+          state.bookedItems[id] = true;
+          if (state.bookingMeta[id] && (state.bookingMeta[id].status === "Not started" || state.bookingMeta[id].status === "Pending" || state.bookingMeta[id].status === "Cancelled")) {
+            state.bookingMeta[id].status = "Booked";
+          }
+        }
         saveState();
         render();
         triggerToggleAnim("toggle-booking", id);
@@ -3177,20 +3337,15 @@
         break;
       }
       case "export-budget-json": {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          exchangeRate: state.exchangeRate,
-          bookedItems: state.bookedItems,
-          bookingActuals: state.bookingActuals,
-          customExpenses: state.customExpenses
-        };
+        const payload = buildBackupPayload();
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "japan-2027-budget-backup.json";
+        a.download = "japan-2027-backup.json";
         a.click();
         URL.revokeObjectURL(url);
+        showToast("Exported backup JSON");
         break;
       }
       case "open-vegan-modal": {
@@ -3309,6 +3464,18 @@
     }
   });
 
+  document.addEventListener("input", (e) => {
+    const target = e.target;
+    if (target && target.matches && target.matches('[data-action="update-booking-meta"]')) {
+      const id = target.getAttribute("data-id");
+      const field = target.getAttribute("data-field");
+      state.bookingMeta = state.bookingMeta || {};
+      state.bookingMeta[id] = state.bookingMeta[id] || {};
+      state.bookingMeta[id][field] = target.value;
+      saveState();
+    }
+  });
+
   document.addEventListener("change", (e) => {
     const target = e.target;
     if (target && target.matches && target.matches('[data-action="update-booking-actual"]')) {
@@ -3342,26 +3509,22 @@
       }
       saveState();
       render();
-    } else if (target && target.id === "import-budget-file" && target.files && target.files[0]) {
+    } else if (
+      target &&
+      (target.id === "import-budget-file" || (target.matches && target.matches('[data-action="import-budget-file"]'))) &&
+      target.files &&
+      target.files[0]
+    ) {
       const file = target.files[0];
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
-          if (parsed.bookingActuals && typeof parsed.bookingActuals === "object") {
-            state.bookingActuals = parsed.bookingActuals;
-          }
-          if (Array.isArray(parsed.customExpenses)) {
-            state.customExpenses = parsed.customExpenses;
-          }
-          if (parsed.bookedItems && typeof parsed.bookedItems === "object") {
-            state.bookedItems = Object.assign({}, state.bookedItems, parsed.bookedItems);
-          }
-          saveState();
-          render();
+          restoreBackupPayload(parsed);
         } catch {
-          alert("Could not import JSON: invalid budget backup file.");
+          alert("Could not import JSON: invalid backup file.");
         }
+        target.value = "";
       };
       reader.readAsText(file);
     }
