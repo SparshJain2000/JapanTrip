@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    Japan Trip Guide 2027 · Static Reference Data
    Compiled directly from the trip sheets (20–30 March 2027 · 2 Vegan Travellers)
@@ -118,6 +119,7 @@ window.JAPAN_GUIDE_DATA = {
           departs: "19:55",
           to: "Taipei Taoyuan (TPE)",
           arrives: "04:20 (Sat 20 Mar)",
+
           duration: "5h 55",
           notes: "A330, meal included. EVA lists BR368 on Tue/Wed/Fri/Sat/Sun, so Fri 19 Mar is fine. Request a vegan meal at least 24 h ahead. Stay airside at Taipei."
         },
@@ -368,6 +370,7 @@ window.JAPAN_GUIDE_DATA = {
         },
         {
           id: "d1-9",
+
           time: "19:30",
           type: "Food",
           priority: "Essential",
@@ -412,7 +415,7 @@ window.JAPAN_GUIDE_DATA = {
           type: "Sight",
           priority: "Must-see",
           stop: "Osaka Castle Park",
-          whatToDo: "Walk the moat paths for cherry trees. Park is free (keep ~¥1,200 if entering).",
+          whatToDo: "Walk the moat paths for cherry trees. Your 21 Mar visit is before the forecasted main Somei Yoshino peak (currently around 31 Mar), so look specifically for early varieties such as Taiwan cherry, October cherry and Yoko cherry; check the official park variety map close to the date. Park is free (keep ~¥1,200 if entering).",
           gettingThere: "From the hotel: Midosuji Line Namba → Hommachi, change to Chuo Line to Tanimachi 4-chome (~25 min, ¥240); 5 min walk to the park.",
           cost: "Free (keep ¥1,200)",
           veganNote: "",
@@ -425,7 +428,7 @@ window.JAPAN_GUIDE_DATA = {
           type: "Sight",
           priority: "Nice to have",
           stop: "Nishinomaru Garden",
-          whatToDo: "Open in blossom season (small fee), the best castle views with cherry trees.",
+          whatToDo: "Open in blossom season (small fee), the best castle views with cherry trees. Treat the main Yoshino canopy as uncertain this early; enjoy the garden and any early-blooming varieties that are actually flowering.",
           gettingThere: "From the castle park: walk 5–10 min inside the park.",
           cost: "Small fee (~¥200, check on the day)",
           costYen: 200,
@@ -618,6 +621,7 @@ window.JAPAN_GUIDE_DATA = {
           veganNote: "",
           goshuin: "",
           mapQuery: "Hanamikoji Dori Kyoto"
+
         },
         {
           id: "d3-8",
@@ -643,7 +647,7 @@ window.JAPAN_GUIDE_DATA = {
       shortCity: "KYO",
       title: "Kyoto: Higashiyama & Philosopher's Path",
       summary: "Start early. Heian Shrine and Ginkaku-ji are optional, and shopping is moved to Day 6. Tue 23 Mar is a normal weekday, so crowds should ease after Monday.",
-      route: "Kiyomizu-dera → Sannenzaka & Ninenzaka → Yasaka Pagoda → Breakfast break → Tokkyu Ramen → Maruyama Park → Optional: Heian Shrine → Nanzen-ji → Philosopher's Path → Optional: Ginkaku-ji → Hotel rest → Gyoza ChaoChao → Pontocho Alley",
+      route: "Kiyomizu-dera → Sannenzaka & Ninenzaka → Yasaka Pagoda → Breakfast break → Tokkyu Ramen → Maruyama Park → Optional: Heian Shrine → Nanzen-ji → Optional: Keage Incline → Optional: Okazaki Canal → Philosopher's Path → Optional: Ginkaku-ji → Hotel rest → Gyoza ChaoChao → Pontocho Alley",
       stops: [
         {
           id: "d4-1",
@@ -754,8 +758,34 @@ window.JAPAN_GUIDE_DATA = {
           mapQuery: "Nanzen-ji Temple Kyoto"
         },
         {
+          id: "d4-8a",
+          time: "15:30",
+          type: "Sight",
+          priority: "Skip first",
+          stop: "Optional: Keage Incline",
+          whatToDo: "Former railway incline lined with cherry trees. A short photo stop; the famous Somei Yoshino avenue may still be early, so only add it if blossoms are showing and you have energy.",
+          gettingThere: "From Nanzen-ji, walk about 5–10 min toward Keage Station / the incline.",
+          cost: "Free",
+          veganNote: "",
+          goshuin: "",
+          mapQuery: "Keage Incline Kyoto"
+        },
+        {
+          id: "d4-8b",
+          time: "15:50",
+          type: "Sight",
+          priority: "Skip first",
+          stop: "Optional: Okazaki Canal",
+          whatToDo: "Canal-side cherry trees near the museums and Heian Shrine. Treat this as a brief nearby stroll, not a separate long activity; 2027 boat-cruise dates are not yet confirmed.",
+          gettingThere: "From Keage Incline, walk about 10–15 min toward the Okazaki Canal / Heian Shrine area.",
+          cost: "Free riverside walk; boat cruise extra if operating",
+          veganNote: "",
+          goshuin: "",
+          mapQuery: "Okazaki Canal Kyoto"
+        },
+        {
           id: "d4-9",
-          time: "16:00",
+          time: "16:15",
           type: "Sight",
           priority: "Nice to have",
           stop: "Philosopher's Path",
@@ -768,7 +798,7 @@ window.JAPAN_GUIDE_DATA = {
         },
         {
           id: "d4-10",
-          time: "16:45",
+          time: "17:00",
           type: "Sight",
           priority: "Skip first",
           stop: "Optional: Ginkaku-ji",
@@ -1120,6 +1150,7 @@ window.JAPAN_GUIDE_DATA = {
           gettingThere: "From Tokyo: JR Yamanote or Keihin-Tohoku Line to Ueno (~8 min, ¥170), then walk to 2-18-7 Higashiueno.",
           cost: "",
           veganNote: "",
+
           goshuin: "",
           mapQuery: "APA Hotel Ueno Ekimae Tokyo"
         },
@@ -1370,6 +1401,7 @@ window.JAPAN_GUIDE_DATA = {
           mapQuery: "Fucha Bon Ryusenji Tokyo"
         },
         {
+
           id: "d8-4",
           time: "13:30",
           type: "Shop",
@@ -1468,7 +1500,7 @@ window.JAPAN_GUIDE_DATA = {
           type: "Food",
           priority: "Essential",
           stop: "Nataraj (Shibuya)",
-          whatToDo: "Vegan Indian lunch buffet from ¥980 (check). Alternative if you prefer Japanese ramen: Ippudo Plant Based Studio at Lumine Est Shinjuku (two vegan ramen styles + gyoza reported; this branch also serves non-vegan food).",
+          whatToDo: "Vegan Indian lunch buffet from ¥980 (check). Backup: konbini.",
           gettingThere: "From Shinjuku Gyoen: JR Yamanote Shinjuku → Shibuya (7 min, ¥170); walk to restaurant.",
           cost: "From ¥980",
           costYen: 980,
@@ -1598,7 +1630,7 @@ window.JAPAN_GUIDE_DATA = {
       shortCity: "TYO",
       title: "Tokyo: Extra day — Kamakura if dry, Tokyo blossoms if not",
       summary: "Check the forecast on Sun 28 Mar evening. If dry, follow Plan B (Kamakura: temples, a vegan temple lunch, the Great Buddha). If rainy or cloudy, follow Plan A (Tokyo blossoms, an easy pace). Do one plan only. Be back at the hotel by about 18:00 to pack for the early flight; Mon 29 Mar is a Monday, so the Imperial Palace East Gardens and Tokyo National Museum are closed.",
-      route: "Decide: dry = Plan B (Kamakura) or rainy = Plan A (Tokyo) → Plan B: Kita-Kamakura → Engakuji → Hachinoki → Tsurugaoka Hachimangu → Great Buddha → Return to Ueno | Plan A: Chidorigafuchi → Kitanomaru Park → T's Tantan → Hamarikyu Gardens → Return to Ueno → Back at hotel; pack and set alarms",
+      route: "Decide: dry = Plan B (Kamakura) or rainy = Plan A (Tokyo) → Plan B: Kita-Kamakura → Engakuji → Hachinoki → Tsurugaoka Hachimangu → Great Buddha → Return to Ueno | Plan A: Chidorigafuchi → Kitanomaru Park → T's Tantan → choose Hamarikyu Gardens OR Rikugien Garden → Return to Ueno → Back at hotel; pack and set alarms",
       stops: [
         {
           id: "d10-1",
@@ -1620,6 +1652,7 @@ window.JAPAN_GUIDE_DATA = {
           priority: "Skip first",
           stop: "Optional: Plan B (dry), Ueno → Kita-Kamakura",
           whatToDo: "JR to Tokyo Station, then the JR Yokosuka line direct to Kita-Kamakura, about 55–60 min in all, about ¥900 each (Tokyo to Kamakura is ¥918; check Google Maps). Sit on the left for the views.",
+
           gettingThere: "From the hotel: Ueno to Tokyo Station by JR, then the Yokosuka line to Kita-Kamakura.",
           cost: "About ¥900 each",
           costYen: 900,
@@ -1742,13 +1775,26 @@ window.JAPAN_GUIDE_DATA = {
           type: "Sight",
           priority: "Skip first",
           stop: "Optional: Plan A (rain or cloud), Hamarikyu Gardens",
-          whatToDo: "Tidewater garden with cherry trees and a teahouse. Entry about ¥300 (check). Allow about 1.5 hours. If it is raining hard, skip this and use Kitte and Tokyo Station's Ichibangai for gift shopping instead.",
+          whatToDo: "Tidewater garden with cherry trees and a teahouse. Entry about ¥300 (check). Allow about 1–1.5 hours. Choose this OR Rikugien Garden below, not both, to keep the day relaxed. If it is raining hard, skip both and use Kitte / Tokyo Station's Ichibangai for gift shopping instead.",
           gettingThere: "From Tokyo Station: Metro or taxi to Hamarikyu (about 10–15 min, check the route).",
           cost: "About ¥300 each",
           costYen: 300,
           veganNote: "",
           goshuin: "",
           mapQuery: "Hamarikyu Gardens Tokyo"
+        },
+        {
+          id: "d10-11a",
+          time: "14:00 (alternative to Hamarikyu)",
+          type: "Sight",
+          priority: "Skip first",
+          stop: "Optional: Rikugien Garden (choose instead of Hamarikyu)",
+          whatToDo: "Traditional landscape garden known for its large weeping cherry tree. A blossom-focused alternative to Hamarikyu; spring evening illumination / extended hours for 2027 are not confirmed, so plan for normal daytime admission unless updated later.",
+          gettingThere: "From Tokyo Station, take JR / Metro toward Komagome (roughly 25–35 min; check the live route). From Rikugien, return to Ueno by JR / Metro.",
+          cost: "Garden admission; verify 2027 fee and opening hours",
+          veganNote: "",
+          goshuin: "",
+          mapQuery: "Rikugien Garden Tokyo"
         },
         {
           id: "d10-12",
@@ -1857,6 +1903,7 @@ window.JAPAN_GUIDE_DATA = {
           goshuin: "",
           mapQuery: "Don Mueang International Airport Bangkok"
         },
+
         {
           id: "d11-6",
           time: "16:35",
@@ -2115,6 +2162,7 @@ window.JAPAN_GUIDE_DATA = {
         veganFood: "Konbini lunch on the bus.",
         goodFor: "If you want an afternoon free for Tokyo (for example Shibuya shopping).",
         watchOut: "Afternoon return bus times are unconfirmed — check the Kawaguchiko timetable. Feels rushed.",
+
         mapQuery: "Chureito Pagoda Fujiyoshida"
       },
       {
@@ -2309,7 +2357,7 @@ window.JAPAN_GUIDE_DATA = {
       currency: "JPY",
       estAmount: 49400,
       defaultStatus: "Optional",
-      notes: "Estimate. Optional. Tier price for March 2027 not confirmed; sales open about two months ahead, can sell out. Not in the plan total."
+      notes: "Estimate. Tier price for March 2027 not confirmed; sales open about two months ahead, can sell out. Not in the plan total."
     },
     {
       id: "b8",
@@ -2363,6 +2411,7 @@ window.JAPAN_GUIDE_DATA = {
       item: "Fucha Bon, Ryusenji temple, Tokyo (Zen vegan lunch)",
       details: "About ¥5,000 each at lunch; private tatami rooms.",
       forDates: "Day 8, Sat 27 Mar",
+
       bookBy: "2027-02-15",
       whereToBook: "Restaurant",
       link: null,
@@ -2571,3 +2620,4 @@ window.JAPAN_GUIDE_DATA = {
     }
   }
 };
+

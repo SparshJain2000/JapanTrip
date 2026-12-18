@@ -1,4 +1,4 @@
-const CACHE_NAME = "japan-guide-2027-v7";
+const CACHE_NAME = "japan-guide-2027-v11";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,16 @@ const CORE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: "reload" })).then((resp) => {
+            if (!resp.ok) throw new Error(`Failed to fetch ${url}: ${resp.status}`);
+            return cache.put(url, resp);
+          })
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 

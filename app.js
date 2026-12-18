@@ -1529,7 +1529,7 @@
 
         <div class="subtabs-wrap" role="tablist">
           <button class="subtab-btn ${sub === "mtfuji" ? "active" : ""}" role="tab" aria-selected="${sub === "mtfuji"}" data-action="set-fuji-sub" data-val="mtfuji">Mt. Fuji (4)</button>
-          <button class="subtab-btn ${sub === "crowds" ? "active" : ""}" role="tab" aria-selected="${sub === "crowds"}" data-action="set-fuji-sub" data-val="crowds">Crowds (12)</button>
+          <button class="subtab-btn ${sub === "crowds" ? "active" : ""}" role="tab" aria-selected="${sub === "crowds"}" data-action="set-fuji-sub" data-val="crowds">Crowds (${DATA.crowdTips.length})</button>
           <button class="subtab-btn ${sub === "shopping" ? "active" : ""}" role="tab" aria-selected="${sub === "shopping"}" data-action="set-fuji-sub" data-val="shopping">Shop &amp; Tax</button>
         </div>
 
@@ -1581,7 +1581,7 @@
                 .map(
                   (c) => `
                 <button class="filter-chip ${state.crowdCityFilter === c ? "active" : ""}" data-action="set-crowd-city" data-val="${c}">
-                  ${c === "All" ? "All places (12)" : esc(c)}
+                  ${c === "All" ? `All places (${DATA.crowdTips.length})` : esc(c)}
                 </button>
               `
                 )
