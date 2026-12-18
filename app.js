@@ -15,6 +15,10 @@
     searchQuery: "",
     searchAllDays: false,
     veganSubTab: "card",
+    konbiniStatusFilter: "all",
+    konbiniCategoryFilter: "all",
+    konbiniStoreFilter: "All",
+    konbiniSearchQuery: "",
     snackAreaFilter: "All",
     veganCityFilter: "All",
     veganCategoryFilter: "All",
@@ -1013,6 +1017,390 @@
     return `<span class="food-tag ${info.cls}">${esc(info.label)}</span>`;
   }
 
+  function formatKonbiniSlug(slug) {
+    return String(slug || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function konbiniStatusBadge(status) {
+    if (status === "veg_safe") {
+      return `<span class="badge status-badge status-badge--veg-safe">VEG SAFE</span>`;
+    }
+    if (status === "avoid") {
+      return `<span class="badge status-badge status-badge--avoid">AVOID</span>`;
+    }
+    return `<span class="badge status-badge status-badge--check">CHECK</span>`;
+  }
+
+  function matchesKonbiniFilter(item, catId, filterKey) {
+    const tags = item.tags || [];
+    switch (filterKey) {
+      case "veg_safe":
+        return item.status === "veg_safe";
+      case "check":
+        return item.status === "check_ingredients";
+      case "bakery":
+        return catId === "bakery";
+      case "japanese_desserts":
+        return catId === "japanese_sweets";
+      case "savoury_meals":
+        return ["rice_and_onigiri", "tofu_and_protein", "salads_and_vegetables", "potato_and_hot_food", "noodles_and_ready_meals"].includes(catId);
+      case "snacks":
+        return (
+          catId === "chips_and_snacks" ||
+          catId === "whole_fruits" ||
+          tags.some((t) => ["snack", "healthy_snack", "hot_snack", "japanese_snack", "fruit_snack"].includes(t))
+        );
+      case "drinks":
+        return catId === "drinks";
+      case "ice_cream":
+        return catId === "ice_cream";
+      case "high_protein":
+        return tags.includes("protein") || tags.includes("high_protein");
+      case "vegan_candidates":
+        return tags.includes("vegan") || tags.includes("vegan_candidate");
+      case "all":
+      default:
+        return true;
+    }
+  }
+
+  function matchesKonbiniStore(item, catId, storeName, storeGuidanceList) {
+    if (!storeName || storeName === "All") return true;
+    const storeObj = (storeGuidanceList || []).find((s) => s.store === storeName);
+    if (!storeObj) return true;
+    const lookFor = storeObj.look_for || [];
+    const tags = item.tags || [];
+    const id = item.id || "";
+    return lookFor.some((key) => {
+      switch (key) {
+        case "onigiri":
+          return catId === "rice_and_onigiri";
+        case "bakery":
+          return catId === "bakery";
+        case "desserts":
+          return catId === "western_desserts" || catId === "japanese_sweets";
+        case "potato_snacks":
+          return catId === "potato_and_hot_food" || id === "salted_chips" || id === "thick_cut_chips" || id === "dried_sweet_potato";
+        case "salads":
+          return catId === "salads_and_vegetables";
+        case "drinks":
+          return catId === "drinks";
+        case "ice_cream":
+          return catId === "ice_cream";
+        case "roll_cakes":
+          return id === "roll_cake";
+        case "cream_puffs":
+          return id === "cream_puff" || id === "eclair";
+        case "snacks":
+          return catId === "chips_and_snacks" || catId === "whole_fruits";
+        case "plant_based_snacks":
+          return tags.includes("vegan_candidate") || tags.includes("vegan");
+        case "soy_products":
+          return catId === "tofu_and_protein" || id.includes("soy") || id === "edamame_chips";
+        case "nuts":
+          return id === "mixed_nuts" || id === "almonds" || id === "chocolate_almonds";
+        case "health_food":
+          return tags.includes("healthy") || tags.includes("healthy_snack") || tags.includes("protein") || catId === "whole_fruits";
+        case "tofu_products":
+          return catId === "tofu_and_protein";
+        default:
+          return false;
+      }
+    });
+  }
+
+  function renderKonbiniFoodCard(item, categoryMeta) {
+    const showCheckFor = item.status !== "veg_safe" && Array.isArray(item.check_for) && item.check_for.length > 0;
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    const catLabel = categoryMeta ? `${categoryMeta.icon ? categoryMeta.icon + " " : ""}${categoryMeta.name}` : "";
+    return `
+      <article class="konbini-card konbini-card--${esc(item.status)}">
+        <div class="konbini-card-head">
+          <div class="konbini-card-titles">
+            <h4 class="konbini-en-name">${esc(item.name)}</h4>
+            <div class="konbini-jp-name" lang="ja">${esc(item.name_ja)}</div>
+          </div>
+          ${konbiniStatusBadge(item.status)}
+        </div>
+        <div class="konbini-meta-row">
+          ${catLabel ? `<span class="konbini-category-pill">${esc(catLabel)}</span>` : ""}
+        </div>
+        ${
+          tags.length
+            ? `<div class="konbini-tag-row">
+                ${tags.map((t) => `<span class="konbini-tag-chip">${esc(formatKonbiniSlug(t))}</span>`).join("")}
+              </div>`
+            : ""
+        }
+        ${
+          showCheckFor
+            ? `<div class="konbini-check-row" aria-label="Ingredients to check">
+                ${item.check_for.map((c) => `<span class="konbini-check-chip">Check for ${esc(formatKonbiniSlug(c))}</span>`).join("")}
+              </div>`
+            : ""
+        }
+        ${item.notes ? `<p class="konbini-card-note">${esc(item.notes)}</p>` : ""}
+      </article>
+    `;
+  }
+
+  function renderKonbiniGuide() {
+    const kg = DATA.konbiniFoodGuide;
+    if (!kg) return "";
+    const ds = kg.dataset;
+    const allItems = [];
+    const itemById = {};
+    (kg.categories || []).forEach((cat) => {
+      (cat.items || []).forEach((item) => {
+        const entry = { item, cat };
+        allItems.push(entry);
+        itemById[item.id] = item;
+      });
+    });
+
+    const filterOptions = [
+      { id: "all", label: "All foods" },
+      { id: "veg_safe", label: "Veg safe only" },
+      { id: "check", label: "Needs checking" },
+      { id: "bakery", label: "Bakery" },
+      { id: "japanese_desserts", label: "Japanese desserts" },
+      { id: "savoury_meals", label: "Savoury meals" },
+      { id: "snacks", label: "Snacks" },
+      { id: "drinks", label: "Drinks" },
+      { id: "ice_cream", label: "Ice cream" },
+      { id: "high_protein", label: "High protein" },
+      { id: "vegan_candidates", label: "Vegan candidates" }
+    ];
+
+    const stores = ["All", ...(ds.target_stores || [])];
+    const query = (state.konbiniSearchQuery || "").trim().toLowerCase();
+
+    const filteredItems = allItems.filter(({ item, cat }) => {
+      if (state.konbiniStatusFilter === "veg_safe" && item.status !== "veg_safe") return false;
+      if (state.konbiniStatusFilter === "check" && item.status !== "check_ingredients") return false;
+      if (!matchesKonbiniFilter(item, cat.id, state.konbiniCategoryFilter)) return false;
+      if (!matchesKonbiniStore(item, cat.id, state.konbiniStoreFilter, kg.store_guidance)) return false;
+      if (query) {
+        const hay = `${item.name} ${item.name_ja} ${cat.name} ${(item.tags || []).join(" ")} ${(item.check_for || []).join(" ")} ${item.notes || ""}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    const vegSafeCount = allItems.filter((e) => e.item.status === "veg_safe").length;
+    const checkCount = allItems.filter((e) => e.item.status === "check_ingredients").length;
+    const activeStoreGuidance = state.konbiniStoreFilter !== "All"
+      ? (kg.store_guidance || []).find((s) => s.store === state.konbiniStoreFilter)
+      : null;
+
+    return `
+      <div class="section-stack" style="gap:14px;">
+        <!-- Intro & Verification Policy -->
+        <article class="card konbini-intro-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="section-kicker">Convenience Store &amp; Supermarket Guide</span>
+              <h3 style="margin:2px 0 4px; font-size:19px;">${esc(ds.title)}</h3>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge status-badge status-badge--veg-safe">${vegSafeCount} VEG SAFE</span>
+              <span class="badge status-badge status-badge--check">${checkCount} CHECK</span>
+            </div>
+          </div>
+          <p class="konbini-policy-note">${esc(ds.verification_policy.important)}</p>
+          <div class="konbini-legend-grid">
+            <div class="konbini-legend-item">
+              ${konbiniStatusBadge("veg_safe")}
+              <span>${esc(ds.status_labels.veg_safe.description)}</span>
+            </div>
+            <div class="konbini-legend-item">
+              ${konbiniStatusBadge("check_ingredients")}
+              <span>${esc(ds.status_labels.check_ingredients.description)}</span>
+            </div>
+            <div class="konbini-legend-item">
+              ${konbiniStatusBadge("avoid")}
+              <span>${esc(ds.status_labels.avoid.description)}</span>
+            </div>
+          </div>
+          <div class="konbini-disclaimer">
+            <strong>Dietary profile &amp; shelf note:</strong> Dairy, butter, cheese &amp; cooked egg are marked as acceptable candidates in this guide; meat, fish, dashi/bonito, extracts, gelatin, lard &amp; raw/soft-boiled egg are excluded. Store guidance is for <strong>discovery only</strong>, not confirmed branch inventory.
+          </div>
+        </article>
+
+        <!-- March Seasonal Highlights -->
+        <section class="card konbini-seasonal-section" aria-labelledby="march-seasonal-heading">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <span class="section-kicker" style="color:var(--sakura-text);">March 2027 · Cherry Blossom Season</span>
+              <h3 id="march-seasonal-heading" style="margin:2px 0 0; font-size:18px;">🌸 March Seasonal Picks</h3>
+            </div>
+            <span class="badge badge-sakura">${(kg.seasonal_march_recommendations || []).length} seasonal items</span>
+          </div>
+          <div class="konbini-grid">
+            ${(kg.seasonal_march_recommendations || [])
+              .map((s) =>
+                renderKonbiniFoodCard(
+                  {
+                    ...s,
+                    notes: "Limited-time March sakura & strawberry shelf pick. Check package ingredients before eating."
+                  },
+                  { icon: "🌸", name: "March Seasonal" }
+                )
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- Status + Store + Food Category Filters + Search -->
+        <article class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <div class="konbini-filter-label">Dietary status</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <button class="filter-chip ${state.konbiniStatusFilter === "all" ? "active" : ""}" data-action="set-konbini-status" data-val="all">All statuses (${allItems.length})</button>
+              <button class="filter-chip ${state.konbiniStatusFilter === "veg_safe" ? "active" : ""}" data-action="set-konbini-status" data-val="veg_safe">✓ VEG SAFE only (${vegSafeCount})</button>
+              <button class="filter-chip ${state.konbiniStatusFilter === "check" ? "active" : ""}" data-action="set-konbini-status" data-val="check">⚠ Needs checking (${checkCount})</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="konbini-filter-label">Filter by store (discovery only — stock varies by branch)</div>
+            <div class="chip-row" style="margin-top:6px;">
+              ${stores
+                .map(
+                  (st) => `
+                <button class="filter-chip ${state.konbiniStoreFilter === st ? "active" : ""}" data-action="set-konbini-store" data-val="${esc(st)}">
+                  ${st === "All" ? "All stores" : esc(st)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          ${
+            activeStoreGuidance
+              ? `<div class="konbini-store-banner">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong>${esc(activeStoreGuidance.store)} · Discovery Guide</strong>
+                    <span class="badge badge-neutral">Priority: ${esc(formatKonbiniSlug(activeStoreGuidance.priority))}</span>
+                  </div>
+                  <div class="konbini-tag-row" style="margin-top:6px;">
+                    ${(activeStoreGuidance.look_for || []).map((lf) => `<span class="konbini-tag-chip">Look for: ${esc(formatKonbiniSlug(lf))}</span>`).join("")}
+                  </div>
+                  ${activeStoreGuidance.notes ? `<p style="margin:6px 0 0; font-size:12.5px; color:var(--ink-secondary);">${esc(activeStoreGuidance.notes)}</p>` : ""}
+                  <p style="margin:4px 0 0; font-size:12px; color:var(--ink-muted);">Availability varies by branch; store guidance is for discovery, not confirmed inventory.</p>
+                </div>`
+              : ""
+          }
+
+          <div>
+            <div class="konbini-filter-label">Filter by food type or dietary tag</div>
+            <div class="chip-row" style="margin-top:6px;">
+              ${filterOptions
+                .map(
+                  (f) => `
+                <button class="filter-chip ${state.konbiniCategoryFilter === f.id ? "active" : ""}" data-action="set-konbini-filter" data-val="${esc(f.id)}">
+                  ${esc(f.label)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="konbini-search-bar">
+            <input id="konbini-search" class="search-input" type="search" placeholder="Search English or Japanese name (e.g. 塩むすび, Melon Pan, Tofu)..." value="${esc(state.konbiniSearchQuery || "")}" aria-label="Search convenience store foods" />
+            <span class="konbini-count-pill">Showing ${filteredItems.length} of ${allItems.length}</span>
+            ${
+              state.konbiniStatusFilter !== "all" || state.konbiniCategoryFilter !== "all" || state.konbiniStoreFilter !== "All" || query
+                ? `<button class="btn-ghost btn-sm" data-action="reset-konbini-filters">Reset</button>`
+                : ""
+            }
+          </div>
+        </article>
+
+        <!-- Food Cards Grid -->
+        ${
+          filteredItems.length
+            ? `<div class="konbini-grid">
+                ${filteredItems.map(({ item, cat }) => renderKonbiniFoodCard(item, cat)).join("")}
+              </div>`
+            : `<div class="empty-state">
+                <p>No convenience store items match your current filters.</p>
+                <button class="btn-primary" style="margin-top:10px;" data-action="reset-konbini-filters">Reset Filters</button>
+              </div>`
+        }
+
+        <!-- Suggested Meal Combinations -->
+        <section class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <span class="section-kicker">Quick Shelf Combos</span>
+            <h3 style="margin:2px 0 0; font-size:18px;">Suggested Meal Combinations</h3>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            ${(kg.suggested_meal_combinations || [])
+              .map(
+                (combo) => `
+              <div class="snack-item-row">
+                <div class="snack-item-head">
+                  <span class="snack-item-name">${esc(combo.name)}</span>
+                </div>
+                <div class="konbini-tag-row" style="margin-top:4px;">
+                  ${(combo.items || [])
+                    .map((itemId) => {
+                      const found = itemById[itemId];
+                      return `<span class="konbini-tag-chip">${esc(found ? `${found.name} (${found.name_ja})` : formatKonbiniSlug(itemId))}</span>`;
+                    })
+                    .join("")}
+                </div>
+                ${combo.notes ? `<p class="snack-item-note" style="margin-top:4px;">${esc(combo.notes)}</p>` : ""}
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- Ingredient Dictionary Quick-Check -->
+        <section class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <span class="section-kicker">Shelf Label Decoder</span>
+            <h3 style="margin:2px 0 0; font-size:18px;">Japanese Ingredients to Watch For</h3>
+          </div>
+          <div class="grid-3" style="gap:10px;">
+            ${["meat", "fish", "other"]
+              .map((groupKey) => {
+                const group = (ds.ingredient_dictionary || {})[groupKey] || {};
+                const title = groupKey === "meat" ? "Meat & Extracts" : groupKey === "fish" ? "Fish & Seafood" : "Stock, Fats & Other";
+                return `
+                  <div class="snack-item-row">
+                    <div class="snack-item-head">
+                      <span class="snack-item-name">${esc(title)}</span>
+                    </div>
+                    <div class="konbini-dict-list">
+                      ${Object.entries(group)
+                        .map(
+                          ([jp, en]) => `
+                        <div class="konbini-dict-row">
+                          <span class="konbini-dict-jp" lang="ja">${esc(jp)}</span>
+                          <span class="konbini-dict-en">${esc(en)}</span>
+                        </div>
+                      `
+                        )
+                        .join("")}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
   function renderVegan() {
     const sub = state.veganSubTab;
     const fg = DATA.foodGuide;
@@ -1037,6 +1425,10 @@
       return true;
     });
 
+    const konbiniTotal = DATA.konbiniFoodGuide
+      ? DATA.konbiniFoodGuide.categories.reduce((sum, c) => sum + c.items.length, 0)
+      : 0;
+
     return `
       <div class="section-stack">
         <div class="vegan-hero-card">
@@ -1044,7 +1436,7 @@
             <div>
               <span class="hero-pill hero-pill-vegan" style="margin-bottom:8px;">Strictly Vegan Food Guide</span>
               <h2>Food, Snacks &amp; Dining</h2>
-              <p style="margin-top:4px;">Curated vegan restaurants, street food by area, konbini &amp; hidden-ingredient rules, and your Japanese staff card.</p>
+              <p style="margin-top:4px;">Curated vegan restaurants, convenience store food guide, street food by area, &amp; your Japanese staff card.</p>
             </div>
             <button class="hero-btn-light" data-action="open-vegan-modal">
               ${ICONS.leaf} Launch Full-Screen Staff Card
@@ -1054,11 +1446,14 @@
 
         <div class="subtabs-wrap subtabs-wrap--scroll" role="tablist">
           <button class="subtab-btn ${sub === "restaurants" ? "active" : ""}" role="tab" aria-selected="${sub === "restaurants"}" data-action="set-vegan-sub" data-val="restaurants">Places (${DATA.veganRestaurants.length})</button>
+          <button class="subtab-btn ${sub === "konbini" ? "active" : ""}" role="tab" aria-selected="${sub === "konbini"}" data-action="set-vegan-sub" data-val="konbini">Konbini (${konbiniTotal})</button>
           <button class="subtab-btn ${sub === "snacks" ? "active" : ""}" role="tab" aria-selected="${sub === "snacks"}" data-action="set-vegan-sub" data-val="snacks">Snacks</button>
-          <button class="subtab-btn ${sub === "rules" ? "active" : ""}" role="tab" aria-selected="${sub === "rules"}" data-action="set-vegan-sub" data-val="rules">Konbini &amp; Rules</button>
+          <button class="subtab-btn ${sub === "rules" ? "active" : ""}" role="tab" aria-selected="${sub === "rules"}" data-action="set-vegan-sub" data-val="rules">Rules</button>
           <button class="subtab-btn ${sub === "card" ? "active" : ""}" role="tab" aria-selected="${sub === "card"}" data-action="set-vegan-sub" data-val="card">Phrases (${DATA.veganCard.phrases.length})</button>
           <button class="subtab-btn ${sub === "labels" ? "active" : ""}" role="tab" aria-selected="${sub === "labels"}" data-action="set-vegan-sub" data-val="labels">Labels (${DATA.veganCard.labelWatchlist.length})</button>
         </div>
+
+        ${sub === "konbini" ? renderKonbiniGuide() : ""}
 
         ${
           sub === "snacks"
@@ -2910,6 +3305,24 @@
         }
       });
     }
+
+    const konbiniSearchEl = document.getElementById("konbini-search");
+    if (konbiniSearchEl) {
+      konbiniSearchEl.addEventListener("input", (e) => {
+        const val = e.target.value;
+        const pos = e.target.selectionStart;
+        state.konbiniSearchQuery = val;
+        saveState();
+        render();
+        const fresh = document.getElementById("konbini-search");
+        if (fresh) {
+          fresh.focus();
+          try {
+            fresh.setSelectionRange(pos, pos);
+          } catch {}
+        }
+      });
+    }
   }
 
   /* ---------- Global Event Delegation ---------- */
@@ -3005,6 +3418,33 @@
         state.veganSubTab = val;
         saveState();
         render({ animate: changed });
+        break;
+      }
+      case "set-konbini-status": {
+        state.konbiniStatusFilter = val || "all";
+        saveState();
+        render();
+        break;
+      }
+      case "set-konbini-filter": {
+        state.konbiniCategoryFilter = val || "all";
+        saveState();
+        render();
+        break;
+      }
+      case "set-konbini-store": {
+        state.konbiniStoreFilter = val || "All";
+        saveState();
+        render();
+        break;
+      }
+      case "reset-konbini-filters": {
+        state.konbiniStatusFilter = "all";
+        state.konbiniCategoryFilter = "all";
+        state.konbiniStoreFilter = "All";
+        state.konbiniSearchQuery = "";
+        saveState();
+        render();
         break;
       }
       case "set-snack-area": {

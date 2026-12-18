@@ -2618,6 +2618,1383 @@ window.JAPAN_GUIDE_DATA = {
       phone: "+81-3-3262-2391",
       note: "Mon–Fri 09:00–17:30. Keep passport photo & visa PDF saved offline."
     }
+  },
+
+  konbiniFoodGuide: {
+    dataset: {
+      title: "Japan Vegetarian Convenience Store Food Guide",
+      version: "1.0",
+      country: "Japan",
+      language: "en",
+      currency: "JPY",
+      target_stores: [
+        "7-Eleven",
+        "Lawson",
+        "Natural Lawson",
+        "FamilyMart"
+      ],
+      dietary_profile: {
+        diet: "lacto_vegetarian",
+        meat: false,
+        beef: false,
+        pork: false,
+        chicken: false,
+        fish: false,
+        seafood: false,
+        fish_stock_dashi: false,
+        bonito: false,
+        meat_extract: false,
+        fish_extract: false,
+        gelatin: false,
+        lard: false,
+        dairy: true,
+        cheese: true,
+        butter: true,
+        egg_preference: "avoid_where_possible",
+        cooked_egg: true,
+        raw_egg: false,
+        soft_boiled_egg: false,
+        honey: true
+      },
+      verification_policy: {
+        veg_safe: "Inherently vegetarian in its plain, unprocessed form. No ingredient verification needed when purchased in that form.",
+        check_ingredients: "Potentially vegetarian, but check the complete ingredient list for the specific warnings provided.",
+        avoid: "Generally unsuitable for this dietary profile.",
+        important: "A vegetarian-looking product is not necessarily vegetarian. Fish stock, bonito, chicken extract and meat extracts can occur in vegetable dishes, sauces, noodles and rice products."
+      },
+      status_labels: {
+        veg_safe: {
+          label: "VEG SAFE",
+          color: "green",
+          description: "No checking needed in its plain, unprocessed form."
+        },
+        check_ingredients: {
+          label: "CHECK",
+          color: "amber",
+          description: "Check the ingredients before eating."
+        },
+        avoid: {
+          label: "AVOID",
+          color: "red",
+          description: "Not suitable for the dietary profile."
+        }
+      },
+      ingredient_dictionary: {
+        meat: {
+          "肉": "Meat",
+          "牛肉": "Beef",
+          "豚肉": "Pork",
+          "鶏肉": "Chicken",
+          "肉エキス": "Meat extract",
+          "ビーフエキス": "Beef extract",
+          "ポークエキス": "Pork extract",
+          "チキンエキス": "Chicken extract"
+        },
+        fish: {
+          "魚": "Fish",
+          "魚介類": "Seafood",
+          "魚介エキス": "Seafood extract",
+          "かつお節": "Bonito flakes",
+          "煮干し": "Dried fish",
+          "さば": "Mackerel",
+          "いわし": "Sardine",
+          "魚粉": "Fish powder",
+          "魚醤": "Fish sauce"
+        },
+        other: {
+          "だし": "Stock / Dashi",
+          "出汁": "Stock / Dashi",
+          "ゼラチン": "Gelatin",
+          "ラード": "Lard",
+          "豚脂": "Pork fat",
+          "牛脂": "Beef fat",
+          "生卵": "Raw egg",
+          "半熟卵": "Soft-boiled egg",
+          "卵": "Egg",
+          "ショートニング": "Shortening (source needs verification)",
+          "チーズ": "Cheese (check rennet if necessary)"
+        }
+      }
+    },
+    categories: [
+      {
+        id: "rice_and_onigiri",
+        name: "Rice Balls & Rice Meals",
+        icon: "🍙",
+        items: [
+          {
+            id: "onigiri_shio",
+            name: "Plain Salted Rice Ball",
+            name_ja: "塩むすび",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "quick_meal"],
+            check_for: ["fish_stock", "meat_extract", "animal_fat"],
+            notes: "Usually one of the simplest options. Verify packaged seasoning and rice ingredients."
+          },
+          {
+            id: "onigiri_ume",
+            name: "Pickled Plum Rice Ball",
+            name_ja: "梅おにぎり",
+            status: "check_ingredients",
+            tags: ["japanese_speciality"],
+            check_for: ["bonito", "fish_stock", "fish_extract"],
+            notes: "Check that the plum filling is not seasoned with bonito."
+          },
+          {
+            id: "onigiri_kombu",
+            name: "Kelp Rice Ball",
+            name_ja: "昆布おにぎり",
+            status: "check_ingredients",
+            tags: ["japanese_speciality"],
+            check_for: ["fish_stock", "bonito", "fish_extract"],
+            notes: "Kelp is vegetarian, but the accompanying seasoning may contain fish."
+          },
+          {
+            id: "onigiri_edamame",
+            name: "Edamame Rice Ball",
+            name_ja: "枝豆おにぎり",
+            status: "check_ingredients",
+            tags: ["protein", "japanese_speciality"],
+            check_for: ["fish_stock", "meat_extract"],
+            notes: "Check seasoning."
+          },
+          {
+            id: "onigiri_corn",
+            name: "Corn Rice Ball",
+            name_ja: "コーンおにぎり",
+            status: "check_ingredients",
+            tags: ["vegetarian_candidate"],
+            check_for: ["butter_flavouring", "fish_stock", "meat_extract"],
+            notes: "Corn is suitable; verify flavouring."
+          },
+          {
+            id: "onigiri_hijiki",
+            name: "Hijiki Seaweed Rice",
+            name_ja: "ひじきご飯",
+            status: "check_ingredients",
+            tags: ["japanese_speciality"],
+            check_for: ["fish_stock", "bonito", "soy_sauce"],
+            notes: "Traditional hijiki preparations frequently use dashi."
+          },
+          {
+            id: "rice_vegetable",
+            name: "Vegetable Rice",
+            name_ja: "野菜ご飯",
+            status: "check_ingredients",
+            tags: ["vegetarian_candidate"],
+            check_for: ["fish_stock", "chicken_extract", "meat_extract"],
+            notes: "Vegetable content does not guarantee vegetarian preparation."
+          },
+          {
+            id: "rice_chestnut",
+            name: "Chestnut Rice",
+            name_ja: "栗ご飯",
+            status: "check_ingredients",
+            tags: ["seasonal", "japanese_speciality"],
+            check_for: ["fish_stock", "meat_extract"],
+            notes: "Simple chestnut rice may be suitable."
+          }
+        ]
+      },
+      {
+        id: "tofu_and_protein",
+        name: "Tofu & Protein",
+        icon: "🌱",
+        items: [
+          {
+            id: "edamame",
+            name: "Plain Salted Edamame",
+            name_ja: "枝豆",
+            status: "check_ingredients",
+            tags: ["protein", "healthy_snack", "vegan_candidate"],
+            check_for: ["fish_stock", "meat_extract", "animal_fat"],
+            notes: "Plain boiled edamame is vegetarian. Check prepared seasoning."
+          },
+          {
+            id: "tofu_bar",
+            name: "Plain Tofu Bar",
+            name_ja: "豆腐バー",
+            status: "check_ingredients",
+            tags: ["protein", "high_protein"],
+            check_for: ["bonito", "fish_extract", "fish_stock"],
+            notes: "Choose plain rather than fish-flavoured varieties."
+          },
+          {
+            id: "tofu_noodles",
+            name: "Tofu Noodles",
+            name_ja: "豆腐麺",
+            status: "check_ingredients",
+            tags: ["protein", "low_carb"],
+            check_for: ["fish_stock", "bonito", "fish_sauce"],
+            notes: "Check accompanying sauce."
+          },
+          {
+            id: "soybean_snack",
+            name: "Roasted Soybeans",
+            name_ja: "炒り大豆",
+            status: "check_ingredients",
+            tags: ["protein", "vegan_candidate"],
+            check_for: ["seasoning", "animal_fat"],
+            notes: "Plain roasted soybeans are suitable."
+          },
+          {
+            id: "mixed_beans",
+            name: "Mixed Beans",
+            name_ja: "ミックスビーンズ",
+            status: "check_ingredients",
+            tags: ["protein", "healthy_snack"],
+            check_for: ["dressing", "fish_stock", "meat_extract"],
+            notes: "Prefer plain beans without dressing."
+          }
+        ]
+      },
+      {
+        id: "salads_and_vegetables",
+        name: "Salads & Vegetables",
+        icon: "🥗",
+        items: [
+          {
+            id: "plain_salad",
+            name: "Mixed Vegetable Salad",
+            name_ja: "野菜サラダ",
+            status: "check_ingredients",
+            tags: ["healthy", "vegan_candidate"],
+            check_for: ["dressing", "bacon", "ham", "chicken", "tuna"],
+            notes: "Buy plain vegetables and verify the dressing separately."
+          },
+          {
+            id: "cabbage_salad",
+            name: "Shredded Cabbage Salad",
+            name_ja: "千切りキャベツ",
+            status: "check_ingredients",
+            tags: ["healthy", "vegan_candidate"],
+            check_for: ["added_dressing", "preservatives"],
+            notes: "Plain cabbage is suitable."
+          },
+          {
+            id: "corn_salad",
+            name: "Corn Salad",
+            name_ja: "コーンサラダ",
+            status: "check_ingredients",
+            tags: ["vegetarian_candidate"],
+            check_for: ["mayonnaise", "bacon", "dressing"],
+            notes: "Plain corn is suitable; prepared salads need checking."
+          },
+          {
+            id: "potato_salad",
+            name: "Japanese Potato Salad",
+            name_ja: "ポテトサラダ",
+            status: "check_ingredients",
+            tags: ["vegetarian_candidate", "contains_egg_possible"],
+            check_for: ["ham", "bacon", "gelatin"],
+            notes: "Mayonnaise and cooked egg are acceptable, but check for ham."
+          },
+          {
+            id: "fruit_cup",
+            name: "Cut Fresh Fruit",
+            name_ja: "カットフルーツ",
+            status: "check_ingredients",
+            tags: ["healthy", "vegan_candidate"],
+            check_for: ["syrup", "gelatin", "yogurt"],
+            notes: "Whole fresh fruit is veg_safe. Packaged fruit cups may contain additions."
+          }
+        ]
+      },
+      {
+        id: "potato_and_hot_food",
+        name: "Potato & Hot Snacks",
+        icon: "🍟",
+        items: [
+          {
+            id: "french_fries",
+            name: "French Fries",
+            name_ja: "フライドポテト",
+            status: "check_ingredients",
+            tags: ["hot_snack"],
+            check_for: ["seasoning", "animal_fat", "shared_fryer"],
+            notes: "Plain salted fries are preferable. Check frying oil and preparation."
+          },
+          {
+            id: "hash_brown",
+            name: "Hash Brown",
+            name_ja: "ハッシュドポテト",
+            status: "check_ingredients",
+            tags: ["breakfast", "hot_snack"],
+            check_for: ["meat_extract", "animal_fat", "seasoning"],
+            notes: "Verify ingredients and frying practices."
+          },
+          {
+            id: "sweet_potato",
+            name: "Roasted Sweet Potato",
+            name_ja: "焼き芋",
+            status: "veg_safe",
+            tags: ["japanese_speciality", "vegan", "healthy_snack"],
+            check_for: [],
+            notes: "Whole plain roasted sweet potato without toppings or fillings."
+          },
+          {
+            id: "sweet_potato_chips",
+            name: "Sweet Potato Chips",
+            name_ja: "さつまいもチップス",
+            status: "check_ingredients",
+            tags: ["snack"],
+            check_for: ["animal_fat", "seasoning"],
+            notes: "Check frying fat and flavouring."
+          }
+        ]
+      },
+      {
+        id: "noodles_and_ready_meals",
+        name: "Noodles & Ready Meals",
+        icon: "🍜",
+        items: [
+          {
+            id: "soba",
+            name: "Plain Soba Noodles",
+            name_ja: "ざるそば",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "meal"],
+            check_for: ["dipping_sauce", "bonito", "fish_stock"],
+            notes: "Noodles may be suitable but the dipping sauce often contains fish."
+          },
+          {
+            id: "udon",
+            name: "Plain Udon Noodles",
+            name_ja: "うどん",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "meal"],
+            check_for: ["soup", "dashi", "bonito", "fish_extract"],
+            notes: "Traditional udon soup commonly contains fish stock."
+          },
+          {
+            id: "vegetable_yakisoba",
+            name: "Vegetable Yakisoba",
+            name_ja: "野菜焼きそば",
+            status: "check_ingredients",
+            tags: ["meal"],
+            check_for: ["worcestershire_sauce", "fish_extract", "meat_extract"],
+            notes: "Sauce and noodles both require checking."
+          },
+          {
+            id: "tomato_pasta",
+            name: "Tomato Pasta",
+            name_ja: "トマトパスタ",
+            status: "check_ingredients",
+            tags: ["meal"],
+            check_for: ["meat_extract", "bacon", "ham", "cheese_rennet"],
+            notes: "Choose a plain tomato sauce without meat."
+          },
+          {
+            id: "mushroom_pasta",
+            name: "Mushroom Pasta",
+            name_ja: "きのこパスタ",
+            status: "check_ingredients",
+            tags: ["meal"],
+            check_for: ["chicken_stock", "fish_stock", "meat_extract"],
+            notes: "Mushroom dishes can still contain meat stock."
+          },
+          {
+            id: "vegetable_curry",
+            name: "Vegetable Curry",
+            name_ja: "野菜カレー",
+            status: "check_ingredients",
+            tags: ["meal", "japanese_speciality"],
+            check_for: ["beef", "pork", "chicken", "meat_extract", "fish_extract"],
+            notes: "Many Japanese curry sauces contain meat-derived ingredients."
+          },
+          {
+            id: "vegetable_gratin",
+            name: "Vegetable Gratin",
+            name_ja: "野菜グラタン",
+            status: "check_ingredients",
+            tags: ["meal", "dairy"],
+            check_for: ["chicken_stock", "ham", "bacon", "cheese_rennet"],
+            notes: "Dairy is acceptable; meat stock and cheese source need checking."
+          },
+          {
+            id: "corn_soup",
+            name: "Corn Soup",
+            name_ja: "コーンスープ",
+            status: "check_ingredients",
+            tags: ["soup", "dairy"],
+            check_for: ["chicken_stock", "meat_extract"],
+            notes: "Look for vegetarian vegetable-stock varieties."
+          }
+        ]
+      },
+      {
+        id: "bakery",
+        name: "Bread & Bakery",
+        icon: "🥐",
+        items: [
+          {
+            id: "melon_pan",
+            name: "Melon Pan",
+            name_ja: "メロンパン",
+            status: "check_ingredients",
+            tags: ["sweet", "bakery", "japanese_speciality", "cooked_egg_possible"],
+            check_for: ["lard", "animal_fat", "gelatin"],
+            notes: "Often vegetarian, but check fat and shortening sources."
+          },
+          {
+            id: "chocolate_melon_pan",
+            name: "Chocolate Melon Pan",
+            name_ja: "チョコメロンパン",
+            status: "check_ingredients",
+            tags: ["sweet", "bakery"],
+            check_for: ["lard", "animal_fat", "gelatin"],
+            notes: "Check dough and chocolate filling."
+          },
+          {
+            id: "anpan",
+            name: "Red Bean Bun",
+            name_ja: "あんぱん",
+            status: "check_ingredients",
+            tags: ["sweet", "bakery", "japanese_speciality"],
+            check_for: ["lard", "gelatin", "animal_fat"],
+            notes: "Usually a good vegetarian candidate."
+          },
+          {
+            id: "cream_pan",
+            name: "Custard Cream Bun",
+            name_ja: "クリームパン",
+            status: "check_ingredients",
+            tags: ["sweet", "bakery", "dairy", "cooked_egg"],
+            check_for: ["gelatin", "lard", "animal_fat"],
+            notes: "Cooked egg in custard is acceptable."
+          },
+          {
+            id: "chocolate_cornet",
+            name: "Chocolate Cornet",
+            name_ja: "チョココロネ",
+            status: "check_ingredients",
+            tags: ["sweet", "bakery"],
+            check_for: ["gelatin", "lard", "animal_fat"],
+            notes: "Chocolate-filled bread."
+          },
+          {
+            id: "milk_bread",
+            name: "Milk Bread",
+            name_ja: "ミルクパン",
+            status: "check_ingredients",
+            tags: ["bakery", "dairy"],
+            check_for: ["lard", "animal_fat"],
+            notes: "Check shortening and fat sources."
+          },
+          {
+            id: "butter_roll",
+            name: "Butter Roll",
+            name_ja: "バターロール",
+            status: "check_ingredients",
+            tags: ["bakery", "dairy"],
+            check_for: ["lard", "animal_fat"],
+            notes: "Butter is acceptable; lard is not."
+          },
+          {
+            id: "croissant",
+            name: "Croissant",
+            name_ja: "クロワッサン",
+            status: "check_ingredients",
+            tags: ["bakery", "dairy"],
+            check_for: ["lard", "animal_fat"],
+            notes: "Check fat sources."
+          },
+          {
+            id: "cheese_bread",
+            name: "Cheese Bread",
+            name_ja: "チーズパン",
+            status: "check_ingredients",
+            tags: ["bakery", "dairy"],
+            check_for: ["cheese_rennet", "lard", "animal_fat"],
+            notes: "Verify cheese rennet and dough ingredients."
+          },
+          {
+            id: "plain_bread",
+            name: "Plain Sliced Bread",
+            name_ja: "食パン",
+            status: "check_ingredients",
+            tags: ["bakery"],
+            check_for: ["lard", "animal_fat", "shortening"],
+            notes: "Simple flour, yeast, water and salt varieties are preferable."
+          },
+          {
+            id: "french_bread",
+            name: "French Bread",
+            name_ja: "フランスパン",
+            status: "check_ingredients",
+            tags: ["bakery", "vegan_candidate"],
+            check_for: ["lard", "animal_fat"],
+            notes: "Traditional simple recipes are often vegan."
+          },
+          {
+            id: "raisin_bread",
+            name: "Raisin Bread",
+            name_ja: "レーズンパン",
+            status: "check_ingredients",
+            tags: ["bakery", "sweet"],
+            check_for: ["lard", "animal_fat"],
+            notes: "Check shortening."
+          },
+          {
+            id: "cinnamon_roll",
+            name: "Cinnamon Roll",
+            name_ja: "シナモンロール",
+            status: "check_ingredients",
+            tags: ["bakery", "sweet"],
+            check_for: ["gelatin", "lard", "animal_fat"],
+            notes: "Check icing and filling."
+          },
+          {
+            id: "apple_pie",
+            name: "Apple Pie",
+            name_ja: "アップルパイ",
+            status: "check_ingredients",
+            tags: ["bakery", "sweet"],
+            check_for: ["lard", "animal_fat", "gelatin"],
+            notes: "Pastry fat needs checking."
+          },
+          {
+            id: "sweet_potato_bread",
+            name: "Sweet Potato Bread",
+            name_ja: "さつまいもパン",
+            status: "check_ingredients",
+            tags: ["bakery", "sweet"],
+            check_for: ["lard", "animal_fat", "gelatin"],
+            notes: "Check filling and dough."
+          },
+          {
+            id: "custard_danish",
+            name: "Custard Danish",
+            name_ja: "カスタードデニッシュ",
+            status: "check_ingredients",
+            tags: ["bakery", "dairy", "cooked_egg"],
+            check_for: ["lard", "animal_fat", "gelatin"],
+            notes: "Cooked egg is acceptable."
+          }
+        ]
+      },
+      {
+        id: "western_desserts",
+        name: "Western Desserts",
+        icon: "🍰",
+        items: [
+          {
+            id: "custard_pudding",
+            name: "Japanese Custard Pudding",
+            name_ja: "プリン",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Cooked egg is acceptable. Check gelatin."
+          },
+          {
+            id: "milk_pudding",
+            name: "Milk Pudding",
+            name_ja: "ミルクプリン",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Check setting agent."
+          },
+          {
+            id: "chocolate_pudding",
+            name: "Chocolate Pudding",
+            name_ja: "チョコプリン",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Check setting agent."
+          },
+          {
+            id: "roll_cake",
+            name: "Japanese Cream Roll Cake",
+            name_ja: "ロールケーキ",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Excellent dessert candidate. Check gelatin."
+          },
+          {
+            id: "cheesecake",
+            name: "Cheesecake",
+            name_ja: "チーズケーキ",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["animal_rennet", "gelatin"],
+            notes: "Check cheese and setting ingredients."
+          },
+          {
+            id: "basque_cheesecake",
+            name: "Basque Cheesecake",
+            name_ja: "バスクチーズケーキ",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["animal_rennet", "gelatin"],
+            notes: "Check cheese source."
+          },
+          {
+            id: "shortcake",
+            name: "Japanese Strawberry Shortcake",
+            name_ja: "ショートケーキ",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Usually suitable apart from possible gelatin."
+          },
+          {
+            id: "cream_puff",
+            name: "Cream Puff",
+            name_ja: "シュークリーム",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Cooked egg in pastry and custard is acceptable."
+          },
+          {
+            id: "eclair",
+            name: "Éclair",
+            name_ja: "エクレア",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Check cream setting agents."
+          },
+          {
+            id: "tiramisu",
+            name: "Tiramisu",
+            name_ja: "ティラミス",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin", "alcohol", "raw_egg"],
+            notes: "Verify egg preparation and alcohol."
+          },
+          {
+            id: "chocolate_mousse",
+            name: "Chocolate Mousse",
+            name_ja: "チョコムース",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin", "raw_egg"],
+            notes: "Check gelatin and egg preparation."
+          },
+          {
+            id: "pancakes",
+            name: "Japanese Pancakes",
+            name_ja: "パンケーキ",
+            status: "check_ingredients",
+            tags: ["dessert", "breakfast", "cooked_egg"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Cooked egg is acceptable."
+          },
+          {
+            id: "waffle",
+            name: "Cream Waffle",
+            name_ja: "ワッフル",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin", "lard"],
+            notes: "Check filling and dough."
+          },
+          {
+            id: "castella",
+            name: "Castella Sponge Cake",
+            name_ja: "カステラ",
+            status: "check_ingredients",
+            tags: ["dessert", "japanese_speciality", "cooked_egg"],
+            check_for: ["gelatin"],
+            notes: "Usually made with cooked egg, flour and sugar."
+          }
+        ]
+      },
+      {
+        id: "japanese_sweets",
+        name: "Traditional Japanese Desserts",
+        icon: "🍡",
+        items: [
+          {
+            id: "dorayaki",
+            name: "Dorayaki",
+            name_ja: "どら焼き",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "cooked_egg"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Red bean-filled pancakes. Check dough ingredients."
+          },
+          {
+            id: "daifuku",
+            name: "Daifuku Mochi",
+            name_ja: "大福",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Traditional rice-based mochi is often vegetarian."
+          },
+          {
+            id: "strawberry_daifuku",
+            name: "Strawberry Daifuku",
+            name_ja: "いちご大福",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "seasonal"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Strawberry and red bean filling."
+          },
+          {
+            id: "warabi_mochi",
+            name: "Warabi Mochi",
+            name_ja: "わらび餅",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "vegan_candidate"],
+            check_for: ["gelatin", "animal_derived_toppings"],
+            notes: "Traditionally made with starch, sugar and soybean powder."
+          },
+          {
+            id: "dango",
+            name: "Dango",
+            name_ja: "だんご",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["sauce", "fish_stock", "gelatin"],
+            notes: "Plain rice dumplings are simple; check coatings."
+          },
+          {
+            id: "mitarashi_dango",
+            name: "Mitarashi Dango",
+            name_ja: "みたらし団子",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["sauce", "fish_stock"],
+            notes: "Sweet soy glaze; check sauce ingredients."
+          },
+          {
+            id: "anmitsu",
+            name: "Anmitsu",
+            name_ja: "あんみつ",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["gelatin", "cream", "toppings"],
+            notes: "Traditional agar-based jelly with fruit and red beans."
+          },
+          {
+            id: "mizuyokan",
+            name: "Mizuyokan Red Bean Jelly",
+            name_ja: "水ようかん",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "vegan_candidate"],
+            check_for: ["gelatin"],
+            notes: "Traditional versions use agar rather than gelatin."
+          },
+          {
+            id: "kintsuba",
+            name: "Kintsuba",
+            name_ja: "きんつば",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["lard", "gelatin"],
+            notes: "Red bean confection."
+          },
+          {
+            id: "ohagi",
+            name: "Ohagi",
+            name_ja: "おはぎ",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Rice covered with sweet red bean paste."
+          },
+          {
+            id: "taiyaki",
+            name: "Taiyaki",
+            name_ja: "たい焼き",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "cooked_egg"],
+            check_for: ["filling", "lard", "animal_fat"],
+            notes: "Fish-shaped cake, not necessarily fish-containing. Check filling and batter."
+          },
+          {
+            id: "sweet_potato_dessert",
+            name: "Japanese Sweet Potato Dessert",
+            name_ja: "スイートポテト",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "dairy"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Usually made with sweet potato, butter, milk and sometimes cooked egg."
+          },
+          {
+            id: "sakura_mochi",
+            name: "Sakura Mochi",
+            name_ja: "桜餅",
+            status: "check_ingredients",
+            tags: ["seasonal", "japanese_speciality", "dessert"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Seasonal cherry blossom sweet."
+          }
+        ]
+      },
+      {
+        id: "chips_and_snacks",
+        name: "Chips, Crisps & Savoury Snacks",
+        icon: "🥔",
+        items: [
+          {
+            id: "salted_chips",
+            name: "Plain Salted Potato Chips",
+            name_ja: "うすしおポテトチップス",
+            status: "check_ingredients",
+            tags: ["snack", "vegan_candidate"],
+            check_for: ["animal_fat", "flavouring"],
+            notes: "Prefer simple salt varieties."
+          },
+          {
+            id: "thick_cut_chips",
+            name: "Thick Cut Potato Chips",
+            name_ja: "厚切りポテトチップス",
+            status: "check_ingredients",
+            tags: ["snack"],
+            check_for: ["animal_fat", "seasoning"],
+            notes: "Check flavouring."
+          },
+          {
+            id: "miino",
+            name: "Miino Broad Bean Snacks",
+            name_ja: "ミーノ",
+            status: "check_ingredients",
+            tags: ["japanese_snack", "protein", "vegan_candidate"],
+            check_for: ["seasoning", "animal_fat"],
+            notes: "Look for plain salted broad bean varieties."
+          },
+          {
+            id: "soy_chips",
+            name: "Soybean Crisps",
+            name_ja: "大豆チップス",
+            status: "check_ingredients",
+            tags: ["protein", "snack"],
+            check_for: ["milk", "fish_extract", "meat_extract"],
+            notes: "Plain varieties are preferable."
+          },
+          {
+            id: "edamame_chips",
+            name: "Edamame Crisps",
+            name_ja: "えだまめスナック",
+            status: "check_ingredients",
+            tags: ["snack", "protein"],
+            check_for: ["seasoning", "fish_extract"],
+            notes: "Check flavouring."
+          },
+          {
+            id: "popcorn",
+            name: "Plain Popcorn",
+            name_ja: "ポップコーン",
+            status: "check_ingredients",
+            tags: ["snack"],
+            check_for: ["butter_flavouring", "animal_fat"],
+            notes: "Choose simple salted popcorn."
+          },
+          {
+            id: "senbei",
+            name: "Salted Rice Crackers",
+            name_ja: "塩せんべい",
+            status: "check_ingredients",
+            tags: ["japanese_snack"],
+            check_for: ["fish_extract", "animal_fat"],
+            notes: "Plain varieties are preferable."
+          },
+          {
+            id: "soy_sauce_senbei",
+            name: "Soy Sauce Rice Crackers",
+            name_ja: "しょうゆせんべい",
+            status: "check_ingredients",
+            tags: ["japanese_snack"],
+            check_for: ["fish_extract", "bonito"],
+            notes: "Check seasoning."
+          },
+          {
+            id: "happy_turn",
+            name: "Happy Turn Rice Crackers",
+            name_ja: "ハッピーターン",
+            status: "check_ingredients",
+            tags: ["japanese_snack"],
+            check_for: ["milk", "meat_extract", "fish_extract"],
+            notes: "Verify current product formulation."
+          },
+          {
+            id: "kaki_no_tane",
+            name: "Kaki no Tane",
+            name_ja: "柿の種",
+            status: "check_ingredients",
+            tags: ["japanese_snack"],
+            check_for: ["fish_extract", "meat_extract"],
+            notes: "Rice crackers with peanuts; check seasoning."
+          },
+          {
+            id: "mixed_nuts",
+            name: "Mixed Nuts",
+            name_ja: "ミックスナッツ",
+            status: "check_ingredients",
+            tags: ["protein", "healthy_snack"],
+            check_for: ["coating", "seasoning", "animal_fat"],
+            notes: "Plain unseasoned nuts are preferable."
+          },
+          {
+            id: "almonds",
+            name: "Almonds",
+            name_ja: "アーモンド",
+            status: "check_ingredients",
+            tags: ["protein", "healthy_snack"],
+            check_for: ["coating", "seasoning"],
+            notes: "Choose plain or salted varieties."
+          },
+          {
+            id: "dried_sweet_potato",
+            name: "Dried Sweet Potato",
+            name_ja: "干し芋",
+            status: "veg_safe",
+            tags: ["japanese_speciality", "vegan", "healthy_snack"],
+            check_for: [],
+            notes: "Plain dried sweet potato with no added ingredients."
+          },
+          {
+            id: "roasted_chestnuts",
+            name: "Plain Roasted Chestnuts",
+            name_ja: "焼き栗",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "vegan_candidate"],
+            check_for: ["added_butter", "seasoning"],
+            notes: "Plain chestnuts are vegetarian."
+          },
+          {
+            id: "dried_mango",
+            name: "Dried Mango",
+            name_ja: "ドライマンゴー",
+            status: "check_ingredients",
+            tags: ["fruit_snack", "vegan_candidate"],
+            check_for: ["gelatin", "added_flavouring"],
+            notes: "Prefer 100% dried mango."
+          },
+          {
+            id: "chocolate_almonds",
+            name: "Chocolate Almonds",
+            name_ja: "アーモンドチョコ",
+            status: "check_ingredients",
+            tags: ["sweet", "snack"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Usually dairy-based."
+          }
+        ]
+      },
+      {
+        id: "ice_cream",
+        name: "Ice Cream & Frozen Desserts",
+        icon: "🍦",
+        items: [
+          {
+            id: "azuki_bar",
+            name: "Azuki Red Bean Ice Bar",
+            name_ja: "あずきバー",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "vegan_candidate"],
+            check_for: ["gelatin", "dairy"],
+            notes: "Some classic versions use simple plant ingredients. Verify the exact product."
+          },
+          {
+            id: "gari_gari_kun",
+            name: "Gari Gari Kun Soda Ice Pop",
+            name_ja: "ガリガリ君ソーダ",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert"],
+            check_for: ["gelatin", "animal_derived_additives"],
+            notes: "Fruit-flavoured ice pop. Verify formulation."
+          },
+          {
+            id: "matcha_icecream",
+            name: "Matcha Ice Cream",
+            name_ja: "抹茶アイス",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy", "japanese_speciality"],
+            check_for: ["gelatin", "animal_rennet"],
+            notes: "Usually dairy-based."
+          },
+          {
+            id: "vanilla_icecream",
+            name: "Vanilla Ice Cream",
+            name_ja: "バニラアイス",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Check stabilisers."
+          },
+          {
+            id: "yukimi_daifuku",
+            name: "Yukimi Daifuku Mochi Ice Cream",
+            name_ja: "雪見だいふく",
+            status: "check_ingredients",
+            tags: ["japanese_speciality", "dessert", "dairy"],
+            check_for: ["gelatin", "animal_derived_additives"],
+            notes: "Check the wrapper and filling ingredients."
+          },
+          {
+            id: "monaka",
+            name: "Monaka Ice Cream",
+            name_ja: "モナカアイス",
+            status: "check_ingredients",
+            tags: ["dessert", "dairy"],
+            check_for: ["gelatin", "animal_fat"],
+            notes: "Ice cream between crisp wafer shells."
+          },
+          {
+            id: "hojicha_icecream",
+            name: "Hojicha Ice Cream",
+            name_ja: "ほうじ茶アイス",
+            status: "check_ingredients",
+            tags: ["dessert", "japanese_speciality", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Roasted green tea flavour."
+          }
+        ]
+      },
+      {
+        id: "drinks",
+        name: "Drinks & Dairy Beverages",
+        icon: "🥛",
+        items: [
+          {
+            id: "water",
+            name: "Plain Bottled Water",
+            name_ja: "水",
+            status: "veg_safe",
+            tags: ["vegan", "drink"],
+            check_for: [],
+            notes: "Plain water."
+          },
+          {
+            id: "whole_banana",
+            name: "Fresh Banana",
+            name_ja: "バナナ",
+            status: "veg_safe",
+            tags: ["vegan", "fruit", "healthy"],
+            check_for: [],
+            notes: "Whole fresh fruit."
+          },
+          {
+            id: "soy_milk",
+            name: "Plain Soy Milk",
+            name_ja: "無調整豆乳",
+            status: "check_ingredients",
+            tags: ["protein", "vegan_candidate"],
+            check_for: ["added_milk", "gelatin", "flavouring"],
+            notes: "Prefer unsweetened soy milk with simple ingredients."
+          },
+          {
+            id: "sweet_soy_milk",
+            name: "Sweetened Soy Milk",
+            name_ja: "調製豆乳",
+            status: "check_ingredients",
+            tags: ["drink", "vegan_candidate"],
+            check_for: ["dairy", "gelatin"],
+            notes: "Check formulation."
+          },
+          {
+            id: "banana_milk",
+            name: "Banana Milk",
+            name_ja: "バナナミルク",
+            status: "check_ingredients",
+            tags: ["drink", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Usually milk-based."
+          },
+          {
+            id: "strawberry_milk",
+            name: "Strawberry Milk",
+            name_ja: "いちごミルク",
+            status: "check_ingredients",
+            tags: ["drink", "dairy"],
+            check_for: ["gelatin"],
+            notes: "Check stabilisers."
+          },
+          {
+            id: "matcha_latte",
+            name: "Matcha Latte",
+            name_ja: "抹茶ラテ",
+            status: "check_ingredients",
+            tags: ["drink", "dairy", "japanese_speciality"],
+            check_for: ["gelatin", "animal_derived_additives"],
+            notes: "Usually milk-based."
+          },
+          {
+            id: "hojicha_latte",
+            name: "Hojicha Latte",
+            name_ja: "ほうじ茶ラテ",
+            status: "check_ingredients",
+            tags: ["drink", "dairy", "japanese_speciality"],
+            check_for: ["gelatin"],
+            notes: "Roasted green tea milk drink."
+          },
+          {
+            id: "cafe_latte",
+            name: "Cafe Latte",
+            name_ja: "カフェラテ",
+            status: "check_ingredients",
+            tags: ["drink", "dairy"],
+            check_for: ["gelatin", "flavouring"],
+            notes: "Check bottled varieties."
+          },
+          {
+            id: "plain_milk",
+            name: "Plain Milk",
+            name_ja: "牛乳",
+            status: "veg_safe",
+            tags: ["drink", "dairy"],
+            check_for: [],
+            notes: "Plain cow's milk."
+          },
+          {
+            id: "plain_yogurt",
+            name: "Plain Yogurt",
+            name_ja: "プレーンヨーグルト",
+            status: "check_ingredients",
+            tags: ["dairy", "protein"],
+            check_for: ["gelatin"],
+            notes: "Choose unsweetened plain yogurt."
+          },
+          {
+            id: "fruit_yogurt",
+            name: "Fruit Yogurt",
+            name_ja: "フルーツヨーグルト",
+            status: "check_ingredients",
+            tags: ["dairy", "dessert"],
+            check_for: ["gelatin"],
+            notes: "Check fruit preparation and setting agents."
+          },
+          {
+            id: "green_tea",
+            name: "Plain Green Tea",
+            name_ja: "緑茶",
+            status: "veg_safe",
+            tags: ["vegan", "drink", "japanese_speciality"],
+            check_for: [],
+            notes: "Plain brewed green tea without additives."
+          },
+          {
+            id: "barley_tea",
+            name: "Barley Tea",
+            name_ja: "麦茶",
+            status: "veg_safe",
+            tags: ["vegan", "drink"],
+            check_for: [],
+            notes: "Plain barley tea."
+          },
+          {
+            id: "jasmine_tea",
+            name: "Jasmine Tea",
+            name_ja: "ジャスミン茶",
+            status: "veg_safe",
+            tags: ["vegan", "drink"],
+            check_for: [],
+            notes: "Plain brewed jasmine tea."
+          },
+          {
+            id: "orange_juice",
+            name: "Orange Juice",
+            name_ja: "オレンジジュース",
+            status: "check_ingredients",
+            tags: ["drink", "fruit"],
+            check_for: ["gelatin", "added_flavouring"],
+            notes: "Prefer 100% orange juice."
+          },
+          {
+            id: "apple_juice",
+            name: "Apple Juice",
+            name_ja: "りんごジュース",
+            status: "check_ingredients",
+            tags: ["drink", "fruit"],
+            check_for: ["gelatin", "added_flavouring"],
+            notes: "Prefer 100% apple juice."
+          },
+          {
+            id: "grape_juice",
+            name: "Grape Juice",
+            name_ja: "ぶどうジュース",
+            status: "check_ingredients",
+            tags: ["drink", "fruit"],
+            check_for: ["gelatin", "added_flavouring"],
+            notes: "Prefer 100% grape juice."
+          }
+        ]
+      },
+      {
+        id: "whole_fruits",
+        name: "Whole Fruits",
+        icon: "🍎",
+        items: [
+          {
+            id: "banana",
+            name: "Banana",
+            name_ja: "バナナ",
+            status: "veg_safe",
+            tags: ["vegan", "fruit", "healthy"],
+            check_for: [],
+            notes: "Whole unprocessed banana."
+          },
+          {
+            id: "apple",
+            name: "Apple",
+            name_ja: "りんご",
+            status: "veg_safe",
+            tags: ["vegan", "fruit", "healthy"],
+            check_for: [],
+            notes: "Whole unprocessed apple."
+          },
+          {
+            id: "mandarin",
+            name: "Mandarin Orange",
+            name_ja: "みかん",
+            status: "veg_safe",
+            tags: ["vegan", "fruit", "seasonal"],
+            check_for: [],
+            notes: "Whole unprocessed mandarin."
+          },
+          {
+            id: "strawberries",
+            name: "Strawberries",
+            name_ja: "いちご",
+            status: "veg_safe",
+            tags: ["vegan", "fruit", "seasonal"],
+            check_for: [],
+            notes: "Whole fresh strawberries."
+          },
+          {
+            id: "grapes",
+            name: "Grapes",
+            name_ja: "ぶどう",
+            status: "veg_safe",
+            tags: ["vegan", "fruit"],
+            check_for: [],
+            notes: "Whole fresh grapes."
+          }
+        ]
+      }
+    ],
+    store_guidance: [
+      {
+        store: "7-Eleven",
+        priority: "high",
+        look_for: [
+          "onigiri",
+          "bakery",
+          "desserts",
+          "potato_snacks",
+          "salads",
+          "drinks",
+          "ice_cream"
+        ]
+      },
+      {
+        store: "Lawson",
+        priority: "high",
+        look_for: [
+          "roll_cakes",
+          "cream_puffs",
+          "bakery",
+          "onigiri",
+          "desserts",
+          "snacks",
+          "drinks"
+        ]
+      },
+      {
+        store: "Natural Lawson",
+        priority: "very_high",
+        look_for: [
+          "plant_based_snacks",
+          "soy_products",
+          "nuts",
+          "health_food",
+          "salads",
+          "bakery"
+        ],
+        notes: "Health-oriented products may provide more plant-based choices. Do not assume vegetarian certification."
+      },
+      {
+        store: "FamilyMart",
+        priority: "high",
+        look_for: [
+          "bakery",
+          "tofu_products",
+          "potato_snacks",
+          "onigiri",
+          "desserts",
+          "drinks"
+        ]
+      }
+    ],
+    suggested_meal_combinations: [
+      {
+        id: "breakfast_sweet",
+        name: "Sweet Japanese Breakfast",
+        items: ["melon_pan", "banana", "plain_milk"],
+        notes: "Check bakery ingredients."
+      },
+      {
+        id: "breakfast_savoury",
+        name: "Savoury Breakfast",
+        items: ["onigiri_shio", "edamame", "soy_milk"],
+        notes: "Verify packaged ingredients."
+      },
+      {
+        id: "breakfast_bakery",
+        name: "Bakery Breakfast",
+        items: ["cream_pan", "plain_yogurt", "almonds"],
+        notes: "Check gelatin, animal fat and nuts coating."
+      },
+      {
+        id: "lunch_simple",
+        name: "Simple Vegetarian Lunch",
+        items: ["onigiri_shio", "plain_salad", "tofu_bar"],
+        notes: "Verify all packaged items and dressing."
+      },
+      {
+        id: "snack_japanese",
+        name: "Japanese Sweet Snack",
+        items: ["dorayaki", "strawberry_milk", "mixed_nuts"],
+        notes: "Check ingredients."
+      }
+    ],
+    seasonal_march_recommendations: [
+      {
+        name: "Sakura Mochi",
+        name_ja: "桜餅",
+        status: "check_ingredients",
+        tags: ["seasonal", "sakura", "japanese_speciality"],
+        check_for: ["gelatin", "animal_fat"]
+      },
+      {
+        name: "Strawberry Daifuku",
+        name_ja: "いちご大福",
+        status: "check_ingredients",
+        tags: ["seasonal", "strawberry", "japanese_speciality"],
+        check_for: ["gelatin", "animal_fat"]
+      },
+      {
+        name: "Sakura Ice Cream",
+        name_ja: "さくらアイス",
+        status: "check_ingredients",
+        tags: ["seasonal", "sakura"],
+        check_for: ["gelatin", "dairy"]
+      },
+      {
+        name: "Strawberry Sweets",
+        name_ja: "いちごスイーツ",
+        status: "check_ingredients",
+        tags: ["seasonal", "strawberry"],
+        check_for: ["gelatin", "animal_fat"]
+      },
+      {
+        name: "Sakura Flavoured Drinks",
+        name_ja: "さくらドリンク",
+        status: "check_ingredients",
+        tags: ["seasonal", "sakura"],
+        check_for: ["gelatin", "dairy", "animal_derived_additives"]
+      }
+    ]
   }
 };
 
