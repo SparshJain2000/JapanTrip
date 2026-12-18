@@ -1293,7 +1293,7 @@
                 .map(
                   (c) => `
                 <button class="filter-chip ${state.veganCityFilter === c ? "active" : ""}" data-action="set-vegan-city" data-val="${c}">
-                  ${c === "All" ? "All cities (16)" : esc(c)}
+                  ${c === "All" ? `All cities (${DATA.veganRestaurants.length})` : esc(c)}
                 </button>
               `
                 )
